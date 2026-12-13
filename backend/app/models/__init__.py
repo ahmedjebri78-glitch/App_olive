@@ -1,0 +1,33 @@
+from .db_models import (
+    AgriculturalKnowledgeDocument,
+    Alert,
+    ChatbotConversation,
+    ChatbotMessage,
+    DiseaseAnalysis,
+    DiseasePrediction,
+    DroneImage,
+    DroneMission,
+    Farm,
+    OliveTree,
+    RiskAssessment,
+    SensorMeasurement,
+    SmartStation,
+    User,
+)
+
+__all__ = [
+    "User",
+    "Farm",
+    "OliveTree",
+    "SmartStation",
+    "SensorMeasurement",
+    "DroneMission",
+    "DroneImage",
+    "DiseaseAnalysis",
+    "DiseasePrediction",
+    "RiskAssessment",
+    "Alert",
+    "ChatbotConversation",
+    "ChatbotMessage",
+    "AgriculturalKnowledgeDocument",
+]

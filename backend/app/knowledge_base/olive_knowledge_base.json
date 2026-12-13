@@ -1,0 +1,383 @@
+[
+  {
+    "doc_key": "kb-peacock-spot",
+    "title": "Peacock Spot (Olive Leaf Spot)",
+    "scientific_name": "Venturia oleagina (syn. Spilocaea oleagina)",
+    "source": "EPPO / International Olive Council (IOC) Plant Protection Guidelines",
+    "publication_date": "2023-06",
+    "disease_category": "fungal_disease",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": ["peacock", "spot", "oeil de paon", "spilocaea", "venturia", "leaf", "halo", "defoliation", "عين الطاووس"],
+    "definition": "Widespread foliar fungal disease causing circular dark lesions on the upper surface of olive leaves, frequently surrounded by a yellow halo.",
+    "causal_organism": "Venturia oleagina (anamorph Spilocaea oleagina), an ascomycete fungus.",
+    "symptoms": [
+      "Circular dark-green to brown-black spots (2–10 mm) on upper leaf surface",
+      "Yellow chlorotic halo surrounding mature lesions ('peacock eye' appearance)",
+      "Premature leaf yellowing and defoliation on lower shaded branches"
+    ],
+    "favorable_conditions": "Mild temperatures (10–20°C), relative humidity >= 80%, rain splash, and prolonged leaf wetness (>12 hours).",
+    "transmission": "Conidia dispersed short distances by rain splash and wind-driven droplets from infected leaves persisting in the canopy.",
+    "prevention": [
+      "Selective pruning to open dense canopies and accelerate leaf drying",
+      "Avoid excessive nitrogen fertilization that generates dense tender shoots",
+      "Remove or shred fallen heavily infected leaves where practical"
+    ],
+    "monitoring_methods": "Regular visual inspection of lower shaded shoots after autumn/spring rains and NaOH leaf dip test for latent infections.",
+    "general_management": "Combine canopy aeration pruning with preventative monitoring. Consult a licensed regional agronomist before any approved copper or biological program.",
+    "fr_summary": "L'œil de paon (Venturia oleagina) provoque des taches circulaires sombres entourées d'un halo jaune sur la face supérieure des feuilles. Favorisé par l'humidité >=80 % et des températures douces (10–20 °C). L'aération de la canopée par la taille et le suivi précoce réduisent la pression.",
+    "ar_summary": "مرض عين الطاووس فطر يصيب أوراق الزيتون في الأجواء الرطبة والمعتدلة (10-20 مئوية)، ويظهر كبقع داكنة محاطة بهالة صفراء. يساعد التقليم لتحسين التهوية وتقليل بلل الأوراق في الوقاية."
+  },
+  {
+    "doc_key": "kb-anthracnose",
+    "title": "Olive Anthracnose",
+    "scientific_name": "Colletotrichum spp. (C. acutatum, C. nymphaeae, C. gloeosporioides complex)",
+    "source": "FAO / Mediterranean Olive Pathology Reference",
+    "publication_date": "2023-09",
+    "disease_category": "fungal_disease",
+    "reference_url": "https://www.fao.org/agriculture/",
+    "keywords": ["anthracnose", "colletotrichum", "fruit", "rot", "mummified", "veraison", "oil acidity", "أنثراكنوز"],
+    "definition": "Destructive fungal fruit and branch rot disease that degrades both yield and olive oil quality.",
+    "causal_organism": "Colletotrichum species complex.",
+    "symptoms": [
+      "Sunken dark brown necrotic lesions on ripening olives",
+      "Gelatinous orange-pink spore masses under wet/humid weather",
+      "Fruit mummification and premature drop; elevated free fatty acidity in oil"
+    ],
+    "favorable_conditions": "Warm to mild temperatures (18–26°C) paired with rain and >85% relative humidity during veraison and ripening.",
+    "transmission": "Rain-splash dispersal of conidia from mummified fruits, infected pedicels, and latent twig lesions.",
+    "prevention": [
+      "Prioritize early harvesting in humid valleys and susceptible cultivars",
+      "Prune canopies for rapid fruit drying after rain",
+      "Remove mummified fruits remaining in the canopy post-harvest"
+    ],
+    "monitoring_methods": "Weekly inspection of ripening fruits starting at veraison, especially in low-lying humid blocks.",
+    "general_management": "Early harvest scheduling and orchard sanitation are primary non-chemical levers; seek certified agronomic advice for registered pre-harvest protection.",
+    "fr_summary": "L'anthracnose (Colletotrichum spp.) attaque surtout les olives à la véraison par temps doux et pluvieux, entraînant pourriture brune, momification et hausse de l'acidité de l'huile. Récolte précoce et taille d'aération sont clés.",
+    "ar_summary": "الأنثراكنوز مرض فطري يصيب الثمار عند النضج مع الأمطار والرطوبة العالية، مسبباً تعفناً غائراً وتلفاً في جودة الزيت. الحصاد المبكر وإزالة الثمار المحنطة يحدان من انتشاره."
+  },
+  {
+    "doc_key": "kb-cercosporiosis",
+    "title": "Cercosporiosis (Cercospora Leaf Mold / Lead Disease)",
+    "scientific_name": "Pseudocercospora cladosporioides",
+    "source": "International Olive Council (IOC) Integrated Pest Management",
+    "publication_date": "2022-11",
+    "disease_category": "fungal_disease",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": ["cercosporiosis", "cercospora", "plomb", "maladie du plomb", "gray", "sooty", "underside", "سيركوسبورا"],
+    "definition": "Fungal foliar disease causing chlorotic blotches above and dusty gray-black fungal growth on the leaf underside.",
+    "causal_organism": "Pseudocercospora cladosporioides.",
+    "symptoms": [
+      "Diffuse yellow or chlorotic patches on upper leaf surface",
+      "Lead-gray to sooty dark fungal layer on lower leaf surface",
+      "Progressive defoliation and shoot weakening"
+    ],
+    "favorable_conditions": "Prolonged high relative humidity, poor ventilation, dense canopies, and mild temperatures (15–22°C).",
+    "transmission": "Airborne and splash-borne conidia produced on the underside of older lower leaves.",
+    "prevention": [
+      "Selective canopy thinning to increase light and air movement",
+      "Avoid late-evening canopy-wetting irrigation",
+      "Balanced potassium and nitrogen nutrition"
+    ],
+    "monitoring_methods": "Inspect the underside of mature lower-canopy leaves for characteristic gray sooty sporulation.",
+    "general_management": "Often co-occurs with Peacock Spot; manage through ventilation pruning and local agronomic supervision.",
+    "fr_summary": "La cercosporiose (maladie du plomb) forme un feutrage grisâtre sous les feuilles et un jaunissement dessus, favorisée par l'humidité persistante. Éclaircissez la canopée et évitez l'irrigation tardive.",
+    "ar_summary": "مرض السيركوسبورا (مرض الرصاص) يسبب طبقة رمادية تشبه السخام على السطح السفلي للأوراق مع اصفرار علوي. ينتشر مع الرطوبة العالية وضعف التهوية."
+  },
+  {
+    "doc_key": "kb-verticillium-wilt",
+    "title": "Verticillium Wilt of Olive",
+    "scientific_name": "Verticillium dahliae",
+    "source": "EPPO Technical Bulletin / EFSA Plant Health",
+    "publication_date": "2023-04",
+    "disease_category": "fungal_disease",
+    "reference_url": "https://gd.eppo.int/taxon/VERTDA",
+    "keywords": ["verticillium", "wilt", "verticilliose", "vascular", "dieback", "apoplexy", "soil", "فيرتيسيليوم"],
+    "definition": "Serious soil-borne vascular fungal disease obstructing xylem water transport and causing branch dieback or acute apoplexy.",
+    "causal_organism": "Verticillium dahliae (persisting in soil via microsclerotia).",
+    "symptoms": [
+      "Sudden leaf wilting and inward curling on individual branches",
+      "Dried brown leaves remaining attached to dead twigs",
+      "Brownish vascular discoloration in cross-sectioned wood (lab test required)"
+    ],
+    "favorable_conditions": "Moderate soil temperatures (20–25°C), excessive soil moisture/over-irrigation, and susceptible intercrops.",
+    "transmission": "Contaminated soil, runoff/irrigation water, infected nursery stock, and susceptible solanaceous or cotton intercrops.",
+    "prevention": [
+      "Plant certified Verticillium-free nursery trees and tolerant rootstocks where available",
+      "Do NOT intercrop tomato, pepper, eggplant, or potato between olive rows",
+      "Avoid over-irrigation and sanitize machinery moving from infested parcels"
+    ],
+    "monitoring_methods": "Track unilateral branch wilting via ground scouting and aerial canopy stress maps; confirm via laboratory culture/PCR.",
+    "general_management": "No curative chemical spray eradicates vascular infection once established; strict soil hygiene and water management are essential.",
+    "fr_summary": "La verticilliose (Verticillium dahliae) obstrue les vaisseaux du bois et provoque un dessèchement brutal de rameaux. Évitez l'excès d'eau et les cultures sensibles intercalaires (tomate, pomme de terre) ; faites confirmer en laboratoire.",
+    "ar_summary": "ذبول الفيرتيسيليوم فطر تربة خطير يسد أوعية الخشب مسبباً ذبولاً مفاجئاً للأغصان. الوقاية تعتمد على تجنب الإفراط في الري وعدم زراعة الخضروات الحساسة بين الأشجار."
+  },
+  {
+    "doc_key": "kb-olive-knot",
+    "title": "Olive Knot (Bacterial Gall)",
+    "scientific_name": "Pseudomonas savastanoi pv. oleae",
+    "source": "UC IPM / IOC Olive Protection Manual",
+    "publication_date": "2023-02",
+    "disease_category": "bacterial_disease",
+    "reference_url": "https://ipm.ucanr.edu/",
+    "keywords": ["olive knot", "tubercule", "galle", "pseudomonas", "savastanoi", "gall", "wound", "frost", "pruning", "سل الزيتون"],
+    "definition": "Bacterial disease producing rough woody galls on twigs, branches, and trunks after bacteria enter plant wounds.",
+    "causal_organism": "Pseudomonas savastanoi pv. oleae (epiphytic bacterium).",
+    "symptoms": [
+      "Rough, irregular woody tumors/galls on twigs, branches, or pruning cuts",
+      "Weakened shoot growth and localized dieback distal to dense galls",
+      "Clustered galls following hailstorms, frost cracks, or harvest beating"
+    ],
+    "favorable_conditions": "Rainy weather combined with fresh mechanical wounds, frost injury, hail damage, or leaf-scar openings.",
+    "transmission": "Rain splash from existing galls and contaminated pruning tools.",
+    "prevention": [
+      "Prune ONLY during dry weather forecasts",
+      "Disinfect pruning shears and saws between trees",
+      "Prune healthy trees first and infected trees separately, burning or removing galled prunings",
+      "Avoid harsh beating sticks during harvest"
+    ],
+    "monitoring_methods": "Visual twig inspection after winter frost, hail events, or harvesting.",
+    "general_management": "Sanitation pruning in dry weather and tool disinfection are the cornerstone; consult local extension services for preventive wound protection.",
+    "fr_summary": "La tuberculose de l'olivier (Pseudomonas savastanoi) forme des galles ligneuses suite aux blessures (taille, gel, grêle, gaulage). Taillez uniquement par temps sec et désinfectez les outils entre chaque arbre.",
+    "ar_summary": "سل الزيتون مرض بكتيري يسبب أوراماً خشبية على الأغصان ويدخل عبر الجروح. يجب التقليم في الطقس الجاف فقط وتعقيم الأدوات بين كل شجرة وأخرى."
+  },
+  {
+    "doc_key": "kb-xylella",
+    "title": "Xylella fastidiosa (Olive Quick Decline Syndrome)",
+    "scientific_name": "Xylella fastidiosa",
+    "source": "EFSA / EPPO Quarantine Pest Alerts",
+    "publication_date": "2024-01",
+    "disease_category": "bacterial_disease",
+    "reference_url": "https://www.efsa.europa.eu/en/topics/topic/xylella-fastidiosa",
+    "keywords": ["xylella", "fastidiosa", "quick decline", "oqds", "scorch", "spittlebug", "quarantine", "زيليلا"],
+    "definition": "Regulated quarantine xylem-limited bacterium causing severe leaf scorching, twig dieback, and tree decline.",
+    "causal_organism": "Xylella fastidiosa (vectored by xylem-feeding insects such as Philaenus spumarius spittlebugs).",
+    "symptoms": [
+      "Apical and marginal leaf scorching turning brown/grayish without initial yellow halo",
+      "Progressive canopy dieback starting on isolated shoots and spreading",
+      "Dry leaves clinging to twigs; generalized decline"
+    ],
+    "favorable_conditions": "Presence of infected planting material and abundant xylem-sap insect vectors in spring/summer.",
+    "transmission": "Sap-sucking vectors (spittlebugs, sharpshooters) and infected propagation material.",
+    "prevention": [
+      "Use strictly certified pathogen-free planting material",
+      "Control vector nymphs in spring cover crops via timely soil/weed management",
+      "Immediately notify national phytosanitary authorities if quarantine symptoms are suspected"
+    ],
+    "monitoring_methods": "Official phytosanitary visual surveys and mandatory laboratory ELISA/PCR diagnostics (cannot be diagnosed by mobile photo alone).",
+    "general_management": "Quarantine pathogen: report suspected cases immediately to official agricultural authorities; do not move plant material.",
+    "fr_summary": "Xylella fastidiosa est une bactérie de quarantaine grave provoquant un dessèchement rapide (brûlure apicale des feuilles). Une confirmation officielle en laboratoire (PCR/ELISA) et un signalement phytosanitaire sont obligatoires.",
+    "ar_summary": "بكتيريا زيليلا فاستيديوزا آفة حجر زراعي خطيرة تسبب احتراق حواف الأوراق وتدهوراً سريعاً للشجرة. تتطلب فحصاً مخبرياً رسمياً وإبلاغ السلطات الزراعية فوراً."
+  },
+  {
+    "doc_key": "kb-olive-fruit-fly",
+    "title": "Olive Fruit Fly",
+    "scientific_name": "Bactrocera oleae",
+    "source": "FAO / IOC Integrated Pest Management",
+    "publication_date": "2023-07",
+    "disease_category": "pest",
+    "reference_url": "https://www.fao.org/",
+    "keywords": ["fruit fly", "bactrocera", "oleae", "mouche", "mouche de l'olive", "larva", "sting", "ذبابة ثمار الزيتون"],
+    "definition": "Primary tephritid insect pest of olive fruits whose larvae tunnel inside the pulp, causing premature drop and high oil acidity.",
+    "causal_organism": "Bactrocera oleae (Diptera: Tephritidae).",
+    "symptoms": [
+      "Triangular oviposition puncture ('sting') on olive skin",
+      "Internal larval galleries in fruit pulp and exit holes",
+      "Premature fruit drop and secondary fungal rot"
+    ],
+    "favorable_conditions": "Moderate temperatures (20–30°C) and high humidity (>60%) during fruit development; extreme heat (>35°C) suppresses adult activity.",
+    "transmission": "Adult female flies disperse across groves and lay eggs directly beneath fruit epidermis.",
+    "prevention": [
+      "Mass trapping / monitoring traps (McPhail, chromotropic yellow sticky traps, pheromone traps)",
+      "Early harvesting in susceptible table and oil cultivars",
+      "Kaolin particle film barriers where locally approved"
+    ],
+    "monitoring_methods": "Weekly trap counts combined with fruit dissection sampling (checking fertile stings and live larvae thresholds).",
+    "general_management": "Follow regional economic thresholds from agricultural extension services before any bait or approved intervention.",
+    "fr_summary": "La mouche de l'olive (Bactrocera oleae) pond dans les olives ; les larves creusent la pulpe et dégradent fortement la qualité de l'huile. Suivi par pièges, récolte précoce et respect des seuils d'alerte régionaux.",
+    "ar_summary": "ذبابة ثمار الزيتون تضع بيضها داخل الثمرة وتسبب أنفاقاً وتساقطاً مبكراً وارتفاع حموضة الزيت. تُراقب بالمصائد الفرمونية والغذائية مع الحصاد المبكر."
+  },
+  {
+    "doc_key": "kb-olive-moth",
+    "title": "Olive Moth (Teigne de l'olivier)",
+    "scientific_name": "Prays oleae",
+    "source": "IOC Olive Pest Management Compendium",
+    "publication_date": "2022-09",
+    "disease_category": "pest",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": ["moth", "prays", "oleae", "teigne", "flower", "fruit drop", "leaf miner", "عثة الزيتون"],
+    "definition": "Microlepidopteran pest completing three distinct annual generations feeding on olive leaves, flowers, and fruits.",
+    "causal_organism": "Prays oleae (Lepidoptera: Praydidae).",
+    "symptoms": [
+      "Serpentine leaf mines (phyllophagous winter/spring generation)",
+      "Webbed and hollowed flower buds (anthophagous spring generation)",
+      "Summer and autumn fruit drop near the pedicel/pit (carpophagous generation)"
+    ],
+    "favorable_conditions": "Mild spring weather during flowering and fruit set.",
+    "transmission": "Moth flight across orchard blocks.",
+    "prevention": [
+      "Preserve natural predators (Chrysoperla lacewings, parasitic wasps)",
+      "Pheromone trap monitoring during budbreak and flowering"
+    ],
+    "monitoring_methods": "Delta pheromone traps and flower/fruit infestation counts against regional IPM thresholds.",
+    "general_management": "Often requires intervention only when carpophagous egg-laying exceeds economic thresholds; consult local IPM advisors.",
+    "fr_summary": "La teigne de l'olivier (Prays oleae) présente 3 générations (feuilles, fleurs, fruits), provoquant parfois une chute estivale des olives. Surveillance par pièges à phéromones et préservation des auxiliaires.",
+    "ar_summary": "عثة الزيتون تمر بثلاثة أجيال سنوياً تصيب الأوراق والأزهار والثمار، وتسبب تساقط الثمار صيفاً. تُراقب بالمصائد الجنسية مع الحفاظ على الأعداء الحيوية."
+  },
+  {
+    "doc_key": "kb-black-scale",
+    "title": "Mediterranean Black Scale (Cochenille noire)",
+    "scientific_name": "Saissetia oleae",
+    "source": "UC IPM / Mediterranean Olive Guide",
+    "publication_date": "2023-01",
+    "disease_category": "pest",
+    "reference_url": "https://ipm.ucanr.edu/",
+    "keywords": ["black scale", "saissetia", "cochenille", "sooty mold", "fumagine", "honeydew", "الحشرة القشرية السوداء"],
+    "definition": "Sap-sucking scale insect excreting honeydew that promotes black sooty mold coating leaves and reducing photosynthesis.",
+    "causal_organism": "Saissetia oleae (Hemiptera: Coccidae).",
+    "symptoms": [
+      "Dark brown-black helmet-shaped scales with an 'H' ridge on twigs and leaves",
+      "Sticky honeydew covering foliage",
+      "Black sooty mold (fumagine) coating upper leaf surfaces"
+    ],
+    "favorable_conditions": "Dense, humid, shaded canopies and mild summers; hot dry summers (>35°C) cause high crawler mortality.",
+    "transmission": "Wind-blown crawlers, ants tending scale colonies, and contaminated pruning equipment.",
+    "prevention": [
+      "Open canopy pruning to expose crawlers to sunlight and airflow",
+      "Avoid excessive nitrogen fertilization",
+      "Control honeydew-tending ants and protect parasitoid wasps (Metaphycus spp.)"
+    ],
+    "monitoring_methods": "Inspect twigs for adult scales and emerging crawlers in late spring/early summer.",
+    "general_management": "Pruning and biological control usually keep populations below damaging levels; consult an agronomist if severe sooty mold persists.",
+    "fr_summary": "La cochenille noire (Saissetia oleae) sécrète du miellat favorisant la fumagine noire qui bloque la photosynthèse. L'aération par la taille et la lutte biologique (hyménoptères parasitoïdes) sont très efficaces.",
+    "ar_summary": "الحشرة القشرية السوداء تفرز ندوة عسلية تسبب العفن الهبابي الأسود على الأوراق. التقليم الجيد للتهوية والاعتماد على الأعداء الحيوية يحدان منها بفعالية."
+  },
+  {
+    "doc_key": "kb-water-stress",
+    "title": "Water Stress & Irrigation Management",
+    "scientific_name": "Olea europaea abiotic physiology",
+    "source": "IOC Deficit Irrigation Guidelines",
+    "publication_date": "2023-05",
+    "disease_category": "abiotic_stress",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": ["water stress", "drought", "irrigation", "soil moisture", "wilting", "stress hydrique", "جفاف", "إجهاد مائي"],
+    "definition": "Abiotic physiological stress caused by insufficient root-zone water or conversely prolonged waterlogging.",
+    "causal_organism": "Non-infectious abiotic water imbalance.",
+    "symptoms": [
+      "Inward leaf rolling, dull silvery-green canopy, and shriveled fruits under drought",
+      "Yellowing lower leaves and root asphyxia under waterlogging"
+    ],
+    "favorable_conditions": "Extended rainless periods, high evapotranspiration, clogged drip emitters, or poorly drained clay depressions.",
+    "transmission": "Not transmissible (abiotic condition).",
+    "prevention": [
+      "Monitor soil moisture sensors continuously across root zones",
+      "Prioritize irrigation during bud differentiation, flowering, and fruit set",
+      "Inspect drip lines and pressure regulators regularly"
+    ],
+    "monitoring_methods": "Capacitive soil moisture telemetry, stem water potential, and visual fruit turgor checks.",
+    "general_management": "Adjust regulated deficit irrigation schedules according to soil type, phenological stage, and rainfall telemetry.",
+    "fr_summary": "Le stress hydrique affecte le calibre des fruits et la floraison en cas de déficit sévère, tandis que l'excès d'eau favorise l'asphyxie racinaire. Ajustez le goutte-à-goutte selon les capteurs d'humidité du sol.",
+    "ar_summary": "الإجهاد المائي سواء بنقص الري الشديد أو التشبع الزائد يضر بالإزهار وجودة الثمار. يُضبط الري بالتنقيط بناءً على قراءات رطوبة التربة والمرحلة الفينولوجية."
+  },
+  {
+    "doc_key": "kb-heat-frost-stress",
+    "title": "Heat Stress & Frost Damage",
+    "scientific_name": "Abiotic Thermal Injury",
+    "source": "IOC Orchard Climate Resilience Guide",
+    "publication_date": "2023-03",
+    "disease_category": "abiotic_stress",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": ["heat stress", "frost", "freeze", "cold", "sunburn", "gel", "canicule", "صقيع", "موجة حر"],
+    "definition": "Thermal tissue damage caused by extreme high temperatures (>38–40°C during bloom/fruit set) or sub-zero frost events.",
+    "causal_organism": "Non-infectious abiotic temperature extremes.",
+    "symptoms": [
+      "Heat: flower abortion, fruit sunscald, shriveled shoot tips",
+      "Frost: bark splitting, dark water-soaked leaves, shoot tip necrosis (creates entry wounds for Olive Knot)"
+    ],
+    "favorable_conditions": "Heatwaves during spring bloom or radiation frost in low-lying valleys below -5°C.",
+    "transmission": "Not transmissible, though frost cracks facilitate secondary Olive Knot bacterial entry.",
+    "prevention": [
+      "Maintain adequate pre-heatwave soil moisture without waterlogging",
+      "Delay pruning until frost risk passes; avoid late-autumn nitrogen flushes"
+    ],
+    "monitoring_methods": "Minimum/maximum air temperature telemetry and post-frost bark inspection.",
+    "general_management": "Wait until spring growth resumes before pruning frost-damaged wood, and disinfect pruning tools to prevent Olive Knot.",
+    "fr_summary": "La canicule pendant la floraison réduit la nouaison, tandis que le gel fissure l'écorce (porte d'entrée pour la tuberculose). Attendez le redémarrage printanier avant de tailler les rameaux gelés.",
+    "ar_summary": "موجات الحر أثناء الإزهار تسبب تساقط الأزهار، بينما يسبب الصقيع تشقق اللحاء مما يسهل دخول بكتيريا سل الزيتون. يُنصح بتأجيل تقليم الفروع المتضررة للربيع."
+  },
+  {
+    "doc_key": "kb-nutrient-deficiencies",
+    "title": "Olive Nutrient Deficiencies (N, K, B, Fe)",
+    "scientific_name": "Abiotic Nutritional Imbalance",
+    "source": "FAO / IOC Olive Nutrition Manual",
+    "publication_date": "2022-12",
+    "disease_category": "abiotic_stress",
+    "reference_url": "https://www.fao.org/",
+    "keywords": ["nutrient", "deficiency", "boron", "potassium", "iron", "nitrogen", "chlorosis", "carence", "نقص عناصر"],
+    "definition": "Physiological disorders caused by insufficient or unavailable macro- and micronutrients (notably Boron, Potassium, Nitrogen, and Iron).",
+    "causal_organism": "Abiotic soil chemistry, pH lockout, or unbalanced fertilization.",
+    "symptoms": [
+      "Boron deficiency: apical leaf yellowing ('yellow tip'), twig dieback ('monkey face' deformed olives)",
+      "Potassium deficiency: necrotic leaf margins and reduced drought tolerance",
+      "Iron chlorosis: interveinal yellowing on young leaves in calcareous soils"
+    ],
+    "favorable_conditions": "High-pH calcareous soils, drought limiting root uptake, or uncalibrated fertilization.",
+    "transmission": "Not transmissible.",
+    "prevention": [
+      "Annual foliar and soil laboratory analysis before fertilization",
+      "Maintain organic matter and balanced NPK + Boron programs"
+    ],
+    "monitoring_methods": "Mid-summer leaf tissue analysis (petiole/blade lab assay) rather than visual guess alone.",
+    "general_management": "Confirm suspected deficiencies via foliar tissue analysis before applying corrective micronutrients.",
+    "fr_summary": "Les carences (bore, potassium, fer, azote) miment parfois des maladies fongiques (jaunissement apical, chlorose). Une analyse foliaire en laboratoire est recommandée avant toute correction.",
+    "ar_summary": "نقص العناصر الغذائية (كالبورون والبوتاسيوم والحديد) قد يشبه أعراض الأمراض الفطرية. يُنصح بإجراء تحليل مخبري للأوراق والتربة قبل التسميد."
+  },
+  {
+    "doc_key": "kb-environmental-risk",
+    "title": "Environmental Disease Risk vs. Confirmed Diagnosis",
+    "scientific_name": "Epidemiological Decision Support",
+    "source": "OliveShield Agronomy Advisory Framework",
+    "publication_date": "2025-01",
+    "disease_category": "monitoring_principles",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": ["risk", "forecast", "prediction", "leaf wetness", "humidity", "confidence", "severity", "risque", "مخاطر"],
+    "definition": "Methodological distinction between microclimate favorability scores, AI image classification confidence, and confirmed field diagnosis.",
+    "causal_organism": "N/A (Diagnostic & Risk Methodology).",
+    "symptoms": [
+      "Confidence (%) indicates model certainty for a class, NOT % of tree canopy affected",
+      "Environmental risk indicates weather suitability, NOT confirmed pathogen presence"
+    ],
+    "favorable_conditions": "High humidity (>=75-80%), prolonged leaf wetness (>=6-8h), mild temperature (12-22°C), and rainfall.",
+    "transmission": "N/A",
+    "prevention": [
+      "Use elevated risk scores as early-warning scouting prompts",
+      "Verify AI visual flags on multiple trees before action"
+    ],
+    "monitoring_methods": "Combine ESP32 microclimate telemetry, smartphone leaf scans, and drone canopy scouting.",
+    "general_management": "Never treat solely on an unverified environmental index; inspect symptomatic tissues and consult an agronomist.",
+    "fr_summary": "Un score de risque élevé mesure la favorabilité météo (humidité, humectation), pas une maladie confirmée. De même, la confiance (%) du modèle IA ne représente pas la sévérité ou le pourcentage d'arbre atteint.",
+    "ar_summary": "مؤشر المخاطر البيئية يقيس ملاءمة الطقس لانتشار المرض فقط وليس تشخيصاً مؤكداً، كما أن نسبة ثقة النموذج لا تعني نسبة إصابة الشجرة."
+  },
+  {
+    "doc_key": "kb-safety-guardrails",
+    "title": "Safe IPM & Treatment Governance Policy",
+    "scientific_name": "Integrated Pest Management (IPM)",
+    "source": "EU Sustainable Use / FAO IPM Standards",
+    "publication_date": "2024-05",
+    "disease_category": "safety_policy",
+    "reference_url": "https://www.fao.org/pest-and-pesticide-management/",
+    "keywords": ["pesticide", "fungicide", "dosage", "dose", "spray", "copper", "chemical", "treatment", "traitement", "مبيد", "جرعة"],
+    "definition": "Safety protocol governing AI agricultural recommendations: prioritize cultural prevention and prohibit fabricated chemical dosages.",
+    "causal_organism": "N/A",
+    "symptoms": [],
+    "favorable_conditions": "N/A",
+    "transmission": "N/A",
+    "prevention": [
+      "Always verify diagnosis with a licensed local agronomist or plant pathology lab",
+      "Respect regional product registration, pre-harvest intervals, and official label rates"
+    ],
+    "monitoring_methods": "Integrated scouting, traps, and weather thresholds.",
+    "general_management": "OliveShield AI never generates pesticide dosages or tank-mix prescriptions.",
+    "fr_summary": "Selon la protection intégrée (IPM), OliveShield AI ne prescrit jamais de doses de pesticides. Tout traitement chimique ou biologique doit être validé par un agronome agréé selon l'étiquette homologuée.",
+    "ar_summary": "لا يولد OliveShield AI أي جرعات للمبيدات أو خلطات كيميائية. يجب استشارة مهندس زراعي معتمد والالتزام بالملصق الرسمي وفترة ما قبل الحصاد."
+  }
+]
