@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  body {
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, rgba(109, 152, 75, 0.12), transparent 60%),
+      radial-gradient(50rem 28rem at -10% 110%, rgba(229, 165, 43, 0.07), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(109, 152, 75, 0.25);
+  }
+}
+
+@layer components {
+  .sidebar-surface {
+    background:
+      radial-gradient(22rem 18rem at 0% 0%, rgba(199, 218, 116, 0.16), transparent 70%),
+      linear-gradient(180deg, #2b5236 0%, #1f3a27 60%, #182e1f 100%);
+    box-shadow: 4px 0 24px rgba(24, 46, 31, 0.18);
+  }
+  .hero-surface {
+    background:
+      radial-gradient(40rem 20rem at 100% 0%, rgba(199, 218, 116, 0.28), transparent 60%),
+      linear-gradient(135deg, #315c3b 0%, #24452d 55%, #1b3423 100%);
+  }
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg;
+  }
+}
+
+/* Leaflet sits under app chrome (sidebar, bottom nav). */
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+}
+
+/* Farm-zone editor handles and pins */
+.zone-handle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #f2c14e;
+  color: #243128;
+  font: 700 11px/1 system-ui, sans-serif;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+}
+.zone-handle--active {
+  background: #fff;
+  border-color: #f2c14e;
+}
+/* Soil PCB node on the map: square chip, colour = status */
+.node-pin {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s ease;
+}
+.node-pin span {
+  line-height: 1;
+}
+.node-pin--ok {
+  background: #3f8f4e;
+}
+.node-pin--warning {
+  background: #e5a52b;
+  color: #243128;
+}
+.node-pin--critical {
+  background: #d9534f;
+  animation: node-pulse 1.6s ease-out infinite;
+}
+.node-pin--offline,
+.node-pin--unknown {
+  background: #7b8580;
+}
+.node-pin--new {
+  background: #fff;
+  color: #315c3b;
+  border-color: #315c3b;
+  border-style: dashed;
+  font-size: 18px;
+}
+.node-pin--selected {
+  transform: scale(1.2);
+  outline: 3px solid #f2c14e;
+  outline-offset: 1px;
+}
+@keyframes node-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 83, 79, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(217, 83, 79, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .node-pin--critical {
+    animation: none;
+  }
+}
+.me-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #3b82f6;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.25);
+}
+.zone-mid {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #24452d;
+  font: 700 13px/1 system-ui, sans-serif;
+  border: 2px solid #f2c14e;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: copy;
+}
+
+/* Printing a report (harvest): only the page content, no navigation. */
+@media print {
+  aside,
+  nav,
+  header {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main,
+  .lg\:ps-\[17rem\] {
+    padding: 0 !important;
+  }
+}

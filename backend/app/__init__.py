@@ -1,1 +1,1 @@
-"""OliveShield AI modular FastAPI backend package."""
+"""Senya modular FastAPI backend package."""

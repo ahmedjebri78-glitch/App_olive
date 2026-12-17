@@ -7,7 +7,20 @@
     "publication_date": "2023-06",
     "disease_category": "fungal_disease",
     "reference_url": "https://www.internationaloliveoil.org/",
-    "keywords": ["peacock", "spot", "oeil de paon", "spilocaea", "venturia", "leaf", "halo", "defoliation", "عين الطاووس"],
+    "keywords": [
+      "peacock",
+      "spot",
+      "oeil de paon",
+      "spilocaea",
+      "venturia",
+      "leaf",
+      "halo",
+      "defoliation",
+      "عين الطاووس",
+      "طاووس",
+      "cycloconium",
+      "œil de paon"
+    ],
     "definition": "Widespread foliar fungal disease causing circular dark lesions on the upper surface of olive leaves, frequently surrounded by a yellow halo.",
     "causal_organism": "Venturia oleagina (anamorph Spilocaea oleagina), an ascomycete fungus.",
     "symptoms": [
@@ -35,7 +48,20 @@
     "publication_date": "2023-09",
     "disease_category": "fungal_disease",
     "reference_url": "https://www.fao.org/agriculture/",
-    "keywords": ["anthracnose", "colletotrichum", "fruit", "rot", "mummified", "veraison", "oil acidity", "أنثراكنوز"],
+    "keywords": [
+      "anthracnose",
+      "colletotrichum",
+      "fruit",
+      "rot",
+      "mummified",
+      "veraison",
+      "oil acidity",
+      "أنثراكنوز",
+      "انثراكنوز",
+      "الأنثراكنوز",
+      "dalmatica",
+      "lepra"
+    ],
     "definition": "Destructive fungal fruit and branch rot disease that degrades both yield and olive oil quality.",
     "causal_organism": "Colletotrichum species complex.",
     "symptoms": [
@@ -63,7 +89,16 @@
     "publication_date": "2022-11",
     "disease_category": "fungal_disease",
     "reference_url": "https://www.internationaloliveoil.org/",
-    "keywords": ["cercosporiosis", "cercospora", "plomb", "maladie du plomb", "gray", "sooty", "underside", "سيركوسبورا"],
+    "keywords": [
+      "cercosporiosis",
+      "cercospora",
+      "plomb",
+      "maladie du plomb",
+      "gray",
+      "sooty",
+      "underside",
+      "سيركوسبورا"
+    ],
     "definition": "Fungal foliar disease causing chlorotic blotches above and dusty gray-black fungal growth on the leaf underside.",
     "causal_organism": "Pseudocercospora cladosporioides.",
     "symptoms": [
@@ -91,7 +126,16 @@
     "publication_date": "2023-04",
     "disease_category": "fungal_disease",
     "reference_url": "https://gd.eppo.int/taxon/VERTDA",
-    "keywords": ["verticillium", "wilt", "verticilliose", "vascular", "dieback", "apoplexy", "soil", "فيرتيسيليوم"],
+    "keywords": [
+      "verticillium",
+      "wilt",
+      "verticilliose",
+      "vascular",
+      "dieback",
+      "apoplexy",
+      "soil",
+      "فيرتيسيليوم"
+    ],
     "definition": "Serious soil-borne vascular fungal disease obstructing xylem water transport and causing branch dieback or acute apoplexy.",
     "causal_organism": "Verticillium dahliae (persisting in soil via microsclerotia).",
     "symptoms": [
@@ -119,7 +163,22 @@
     "publication_date": "2023-02",
     "disease_category": "bacterial_disease",
     "reference_url": "https://ipm.ucanr.edu/",
-    "keywords": ["olive knot", "tubercule", "galle", "pseudomonas", "savastanoi", "gall", "wound", "frost", "pruning", "سل الزيتون"],
+    "keywords": [
+      "olive knot",
+      "tubercule",
+      "galle",
+      "pseudomonas",
+      "savastanoi",
+      "gall",
+      "wound",
+      "frost",
+      "pruning",
+      "سل الزيتون",
+      "التدرن البكتيري",
+      "تدرن",
+      "tuberculose",
+      "knot"
+    ],
     "definition": "Bacterial disease producing rough woody galls on twigs, branches, and trunks after bacteria enter plant wounds.",
     "causal_organism": "Pseudomonas savastanoi pv. oleae (epiphytic bacterium).",
     "symptoms": [
@@ -148,7 +207,16 @@
     "publication_date": "2024-01",
     "disease_category": "bacterial_disease",
     "reference_url": "https://www.efsa.europa.eu/en/topics/topic/xylella-fastidiosa",
-    "keywords": ["xylella", "fastidiosa", "quick decline", "oqds", "scorch", "spittlebug", "quarantine", "زيليلا"],
+    "keywords": [
+      "xylella",
+      "fastidiosa",
+      "quick decline",
+      "oqds",
+      "scorch",
+      "spittlebug",
+      "quarantine",
+      "زيليلا"
+    ],
     "definition": "Regulated quarantine xylem-limited bacterium causing severe leaf scorching, twig dieback, and tree decline.",
     "causal_organism": "Xylella fastidiosa (vectored by xylem-feeding insects such as Philaenus spumarius spittlebugs).",
     "symptoms": [
@@ -176,7 +244,16 @@
     "publication_date": "2023-07",
     "disease_category": "pest",
     "reference_url": "https://www.fao.org/",
-    "keywords": ["fruit fly", "bactrocera", "oleae", "mouche", "mouche de l'olive", "larva", "sting", "ذبابة ثمار الزيتون"],
+    "keywords": [
+      "fruit fly",
+      "bactrocera",
+      "oleae",
+      "mouche",
+      "mouche de l'olive",
+      "larva",
+      "sting",
+      "ذبابة ثمار الزيتون"
+    ],
     "definition": "Primary tephritid insect pest of olive fruits whose larvae tunnel inside the pulp, causing premature drop and high oil acidity.",
     "causal_organism": "Bactrocera oleae (Diptera: Tephritidae).",
     "symptoms": [
@@ -204,7 +281,16 @@
     "publication_date": "2022-09",
     "disease_category": "pest",
     "reference_url": "https://www.internationaloliveoil.org/",
-    "keywords": ["moth", "prays", "oleae", "teigne", "flower", "fruit drop", "leaf miner", "عثة الزيتون"],
+    "keywords": [
+      "moth",
+      "prays",
+      "oleae",
+      "teigne",
+      "flower",
+      "fruit drop",
+      "leaf miner",
+      "عثة الزيتون"
+    ],
     "definition": "Microlepidopteran pest completing three distinct annual generations feeding on olive leaves, flowers, and fruits.",
     "causal_organism": "Prays oleae (Lepidoptera: Praydidae).",
     "symptoms": [
@@ -231,7 +317,19 @@
     "publication_date": "2023-01",
     "disease_category": "pest",
     "reference_url": "https://ipm.ucanr.edu/",
-    "keywords": ["black scale", "saissetia", "cochenille", "sooty mold", "fumagine", "honeydew", "الحشرة القشرية السوداء"],
+    "keywords": [
+      "black scale",
+      "saissetia",
+      "cochenille",
+      "sooty mold",
+      "fumagine",
+      "honeydew",
+      "الحشرة القشرية السوداء",
+      "القشرية",
+      "الحشرة القشرية",
+      "scale",
+      "cochenille noire"
+    ],
     "definition": "Sap-sucking scale insect excreting honeydew that promotes black sooty mold coating leaves and reducing photosynthesis.",
     "causal_organism": "Saissetia oleae (Hemiptera: Coccidae).",
     "symptoms": [
@@ -252,6 +350,46 @@
     "ar_summary": "الحشرة القشرية السوداء تفرز ندوة عسلية تسبب العفن الهبابي الأسود على الأوراق. التقليم الجيد للتهوية والاعتماد على الأعداء الحيوية يحدان منها بفعالية."
   },
   {
+    "doc_key": "kb-olive-psyllid",
+    "title": "Olive Psyllid (Psylle de l'olivier)",
+    "scientific_name": "Euphyllura olivina",
+    "source": "IOC / Mediterranean Olive IPM Guides",
+    "publication_date": "2022-01",
+    "disease_category": "pest",
+    "reference_url": "https://www.internationaloliveoil.org/",
+    "keywords": [
+      "psyllid",
+      "psylle",
+      "psylla",
+      "euphyllura",
+      "cotton",
+      "white wax",
+      "cotonneux",
+      "بسيلا",
+      "بسيلا الزيتون",
+      "بسيلّا",
+      "القطن الأبيض"
+    ],
+    "definition": "Small sap-sucking insect whose nymphs secrete white cottony wax on flower clusters and young shoots in spring; heavy infestations cause flower and fruitlet drop.",
+    "causal_organism": "Euphyllura olivina (Hemiptera: Liviidae).",
+    "symptoms": [
+      "White cottony wax masses on inflorescences, buds and shoot tips",
+      "Honeydew and sooty mould on young growth",
+      "Flower and young fruit drop during heavy spring infestations"
+    ],
+    "favorable_conditions": "Mild spring (about 20-25°C) with moderate humidity, dense vigorous canopies with many tender shoots; populations collapse above ~32°C in dry summer.",
+    "transmission": "Adults fly between trees; overwintering adults lay eggs on new shoots and flower buds in spring.",
+    "prevention": [
+      "Scout flower clusters weekly from bud swelling to fruit set for white wax",
+      "Prune to aerate the canopy and avoid excessive nitrogen",
+      "Protect natural enemies (lacewings, ladybirds, Psyllaephagus parasitoids)"
+    ],
+    "monitoring_methods": "Count infested inflorescences on 4 sides of the tree; damage is usually economic only when a large share of clusters is infested at flowering.",
+    "general_management": "Usually controlled by natural enemies and canopy management; consult an agronomist before any treatment during flowering (protect pollinators).",
+    "fr_summary": "Le psylle de l'olivier (Euphyllura olivina) produit une cire blanche cotonneuse sur les grappes florales au printemps et peut provoquer la chute des fleurs. Aérer par la taille, limiter l'azote et préserver les auxiliaires suffit le plus souvent.",
+    "ar_summary": "بسيلا الزيتون حشرة صغيرة تفرز مادة شمعية بيضاء تشبه القطن على العناقيد الزهرية في الربيع وقد تسبب تساقط الأزهار. التقليم للتهوية وتقليل الآزوت وحماية الأعداء الطبيعية تكفي غالبا."
+  },
+  {
     "doc_key": "kb-water-stress",
     "title": "Water Stress & Irrigation Management",
     "scientific_name": "Olea europaea abiotic physiology",
@@ -259,7 +397,16 @@
     "publication_date": "2023-05",
     "disease_category": "abiotic_stress",
     "reference_url": "https://www.internationaloliveoil.org/",
-    "keywords": ["water stress", "drought", "irrigation", "soil moisture", "wilting", "stress hydrique", "جفاف", "إجهاد مائي"],
+    "keywords": [
+      "water stress",
+      "drought",
+      "irrigation",
+      "soil moisture",
+      "wilting",
+      "stress hydrique",
+      "جفاف",
+      "إجهاد مائي"
+    ],
     "definition": "Abiotic physiological stress caused by insufficient root-zone water or conversely prolonged waterlogging.",
     "causal_organism": "Non-infectious abiotic water imbalance.",
     "symptoms": [
@@ -286,7 +433,17 @@
     "publication_date": "2023-03",
     "disease_category": "abiotic_stress",
     "reference_url": "https://www.internationaloliveoil.org/",
-    "keywords": ["heat stress", "frost", "freeze", "cold", "sunburn", "gel", "canicule", "صقيع", "موجة حر"],
+    "keywords": [
+      "heat stress",
+      "frost",
+      "freeze",
+      "cold",
+      "sunburn",
+      "gel",
+      "canicule",
+      "صقيع",
+      "موجة حر"
+    ],
     "definition": "Thermal tissue damage caused by extreme high temperatures (>38–40°C during bloom/fruit set) or sub-zero frost events.",
     "causal_organism": "Non-infectious abiotic temperature extremes.",
     "symptoms": [
@@ -312,7 +469,17 @@
     "publication_date": "2022-12",
     "disease_category": "abiotic_stress",
     "reference_url": "https://www.fao.org/",
-    "keywords": ["nutrient", "deficiency", "boron", "potassium", "iron", "nitrogen", "chlorosis", "carence", "نقص عناصر"],
+    "keywords": [
+      "nutrient",
+      "deficiency",
+      "boron",
+      "potassium",
+      "iron",
+      "nitrogen",
+      "chlorosis",
+      "carence",
+      "نقص عناصر"
+    ],
     "definition": "Physiological disorders caused by insufficient or unavailable macro- and micronutrients (notably Boron, Potassium, Nitrogen, and Iron).",
     "causal_organism": "Abiotic soil chemistry, pH lockout, or unbalanced fertilization.",
     "symptoms": [
@@ -335,11 +502,21 @@
     "doc_key": "kb-environmental-risk",
     "title": "Environmental Disease Risk vs. Confirmed Diagnosis",
     "scientific_name": "Epidemiological Decision Support",
-    "source": "OliveShield Agronomy Advisory Framework",
+    "source": "Senya Agronomy Advisory Framework",
     "publication_date": "2025-01",
     "disease_category": "monitoring_principles",
     "reference_url": "https://www.internationaloliveoil.org/",
-    "keywords": ["risk", "forecast", "prediction", "leaf wetness", "humidity", "confidence", "severity", "risque", "مخاطر"],
+    "keywords": [
+      "risk",
+      "forecast",
+      "prediction",
+      "leaf wetness",
+      "humidity",
+      "confidence",
+      "severity",
+      "risque",
+      "مخاطر"
+    ],
     "definition": "Methodological distinction between microclimate favorability scores, AI image classification confidence, and confirmed field diagnosis.",
     "causal_organism": "N/A (Diagnostic & Risk Methodology).",
     "symptoms": [
@@ -365,7 +542,19 @@
     "publication_date": "2024-05",
     "disease_category": "safety_policy",
     "reference_url": "https://www.fao.org/pest-and-pesticide-management/",
-    "keywords": ["pesticide", "fungicide", "dosage", "dose", "spray", "copper", "chemical", "treatment", "traitement", "مبيد", "جرعة"],
+    "keywords": [
+      "pesticide",
+      "fungicide",
+      "dosage",
+      "dose",
+      "spray",
+      "copper",
+      "chemical",
+      "treatment",
+      "traitement",
+      "مبيد",
+      "جرعة"
+    ],
     "definition": "Safety protocol governing AI agricultural recommendations: prioritize cultural prevention and prohibit fabricated chemical dosages.",
     "causal_organism": "N/A",
     "symptoms": [],
@@ -376,8 +565,8 @@
       "Respect regional product registration, pre-harvest intervals, and official label rates"
     ],
     "monitoring_methods": "Integrated scouting, traps, and weather thresholds.",
-    "general_management": "OliveShield AI never generates pesticide dosages or tank-mix prescriptions.",
-    "fr_summary": "Selon la protection intégrée (IPM), OliveShield AI ne prescrit jamais de doses de pesticides. Tout traitement chimique ou biologique doit être validé par un agronome agréé selon l'étiquette homologuée.",
-    "ar_summary": "لا يولد OliveShield AI أي جرعات للمبيدات أو خلطات كيميائية. يجب استشارة مهندس زراعي معتمد والالتزام بالملصق الرسمي وفترة ما قبل الحصاد."
+    "general_management": "Senya never generates pesticide dosages or tank-mix prescriptions.",
+    "fr_summary": "Selon la protection intégrée (IPM), Senya ne prescrit jamais de doses de pesticides. Tout traitement chimique ou biologique doit être validé par un agronome agréé selon l'étiquette homologuée.",
+    "ar_summary": "لا يولد Senya أي جرعات للمبيدات أو خلطات كيميائية. يجب استشارة مهندس زراعي معتمد والالتزام بالملصق الرسمي وفترة ما قبل الحصاد."
   }
 ]

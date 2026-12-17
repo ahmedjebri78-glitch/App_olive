@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -19,6 +20,7 @@ from app.models.db_models import (
     utc_now,
 )
 from app.schemas.api_schemas import (
+    FarmBoundaryUpdate,
     DashboardOverviewResponse,
     DroneMissionOut,
     FarmMapResponse,
@@ -144,6 +146,78 @@ def get_farm(farm_id: str, db: Session = Depends(get_db)) -> FarmSummary:
     return _build_farm_summary(db, farm)
 
 
+def _polygon_area_hectares(points: list[list[float]]) -> float:
+    """Area of a small lat/lng polygon (local equirectangular projection + shoelace)."""
+    lat0 = math.radians(sum(p[0] for p in points) / len(points))
+    r = 6_371_008.8
+    xy = [(math.radians(lng) * r * math.cos(lat0), math.radians(lat) * r) for lat, lng in points]
+    area = 0.0
+    for (x1, y1), (x2, y2) in zip(xy, xy[1:] + xy[:1]):
+        area += x1 * y2 - x2 * y1
+    return abs(area) / 2 / 10_000
+
+
+@router.put("/farms/{farm_id}/boundary", response_model=FarmSummary, summary="Set the farm zone (drone geofence) from map points")
+def update_farm_boundary(farm_id: str, payload: FarmBoundaryUpdate, db: Session = Depends(get_db)) -> FarmSummary:
+    farm = db.query(Farm).filter(Farm.id == farm_id).first()
+    if farm is None:
+        raise HTTPException(status_code=404, detail="Farm not found.")
+    points = []
+    for p in payload.polygon:
+        if len(p) != 2 or not (-90 <= p[0] <= 90) or not (-180 <= p[1] <= 180):
+            raise HTTPException(status_code=422, detail="Each point must be [latitude, longitude].")
+        points.append([round(p[0], 7), round(p[1], 7)])
+    area = _polygon_area_hectares(points)
+    if area < 0.01:
+        raise HTTPException(status_code=422, detail="The zone is too small (less than 100 m²).")
+    if area > 50_000:
+        raise HTTPException(status_code=422, detail="The zone is too large for a single farm (over 50,000 ha).")
+
+    farm.boundary_geojson = json.dumps(points)
+    farm.area_hectares = round(area, 2)
+    # The farm position becomes the centre of the zone (used by the map, weather and drone).
+    farm.latitude = round(sum(p[0] for p in points) / len(points), 7)
+    farm.longitude = round(sum(p[1] for p in points) / len(points), 7)
+    db.commit()
+    db.refresh(farm)
+    return _build_farm_summary(db, farm)
+
+
+@router.post("/farms/{farm_id}/move-into-zone", response_model=FarmSummary, summary="Move the trees and soil nodes inside the farm zone")
+def move_into_zone(farm_id: str, db: Session = Depends(get_db)) -> FarmSummary:
+    """After drawing the zone somewhere else, bring trees + nodes into it, keeping their layout.
+
+    Everything is shifted to the zone centre and shrunk if needed so it fits in ~80 % of the zone.
+    """
+    from app.models.db_models import PcbNode
+
+    farm = db.query(Farm).filter(Farm.id == farm_id).first()
+    if farm is None:
+        raise HTTPException(status_code=404, detail="Farm not found.")
+    zone = json.loads(farm.boundary_geojson or "[]")
+    if len(zone) < 3:
+        raise HTTPException(status_code=409, detail="Draw the farm zone first.")
+    items = db.query(OliveTree).filter(OliveTree.farm_id == farm_id).all() + db.query(PcbNode).filter(PcbNode.farm_id == farm_id).all()
+    if not items:
+        raise HTTPException(status_code=409, detail="No trees or sensors to move.")
+
+    k = math.cos(math.radians(farm.latitude))  # 1° of longitude is shorter than 1° of latitude
+
+    def box(pts: list[tuple[float, float]]) -> tuple[float, float, float, float]:
+        lats, lngs = [p[0] for p in pts], [p[1] for p in pts]
+        return (min(lats) + max(lats)) / 2, (min(lngs) + max(lngs)) / 2, max(lats) - min(lats), (max(lngs) - min(lngs)) * k
+
+    zc_lat, zc_lng, zh, zw = box([(p[0], p[1]) for p in zone])
+    ic_lat, ic_lng, ih, iw = box([(i.latitude, i.longitude) for i in items])
+    scale = min(1.0, (0.8 * zh / ih) if ih else 1.0, (0.8 * zw / iw) if iw else 1.0)
+    for i in items:
+        i.latitude = round(zc_lat + (i.latitude - ic_lat) * scale, 7)
+        i.longitude = round(zc_lng + (i.longitude - ic_lng) * scale, 7)
+    db.commit()
+    db.refresh(farm)
+    return _build_farm_summary(db, farm)
+
+
 @router.get("/dashboard/overview", response_model=DashboardOverviewResponse, summary="Aggregated home dashboard payload")
 def get_dashboard_overview(farm_id: str = Query(default="farm-sfax-01"), db: Session = Depends(get_db)) -> DashboardOverviewResponse:
     farm = db.query(Farm).filter(Farm.id == farm_id).first() or db.query(Farm).first()
@@ -174,13 +248,6 @@ def get_dashboard_overview(farm_id: str = Query(default="farm-sfax-01"), db: Ses
         .limit(4)
         .all()
     )
-    missions = (
-        db.query(DroneMission)
-        .filter(DroneMission.farm_id == farm.id)
-        .order_by(DroneMission.started_at.desc())
-        .limit(2)
-        .all()
-    )
     activity: list[HistoryRecordOut] = []
     for s in scans:
         activity.append(
@@ -197,19 +264,6 @@ def get_dashboard_overview(farm_id: str = Query(default="farm-sfax-01"), db: Ses
                 disease_name=s.predicted_class,
                 is_simulated=s.is_demo_mode,
                 created_at=s.created_at,
-            )
-        )
-    for m in missions:
-        activity.append(
-            HistoryRecordOut(
-                record_id=m.id,
-                record_type="drone_analysis",
-                farm_id=m.farm_id,
-                title=f"Drone {m.mission_code} – {m.parcel_name}",
-                subtitle=f"{m.trees_analyzed} trees analyzed • {m.suspicious_trees_count} flagged",
-                status_badge=f"{m.stressed_canopy_pct:.1f}% Stressed",
-                is_simulated=m.is_simulated,
-                created_at=m.started_at,
             )
         )
     activity.sort(key=lambda a: a.created_at, reverse=True)
@@ -291,7 +345,7 @@ def get_farm_report(farm_id: str = Query(default="farm-sfax-01"), db: Session = 
         "for demonstration. Environmental risk estimates indicate weather suitability only, not confirmed disease."
     )
     md = (
-        f"# OliveShield AI Monitoring Report — {summary.name}\n\n"
+        f"# Senya Monitoring Report — {summary.name}\n\n"
         f"- **Generated:** {utc_now().strftime('%Y-%m-%d %H:%M UTC')}\n"
         f"- **Region / Cultivar:** {summary.region} ({summary.cultivar})\n"
         f"- **Tracked Trees:** {len(db.query(OliveTree).filter(OliveTree.farm_id == farm.id).all())} GPS-indexed "

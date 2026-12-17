@@ -1,1 +1,1 @@
-"""OliveShield AI service layer."""
+"""Senya service layer."""

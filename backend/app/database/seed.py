@@ -1,4 +1,4 @@
-"""Initial database seeding for OliveShield AI Demo Mode."""
+"""Initial database seeding for Senya Demo Mode."""
 
 from __future__ import annotations
 
@@ -53,39 +53,48 @@ def seed_database(db: Session) -> None:
     """Populate relational tables with realistic demo farm data if empty."""
     now = utc_now()
 
-    # 1. Knowledge Base documents (sync if missing)
+    # 1. Knowledge Base documents: add new ones and refresh changed ones (keyed by doc_key)
     kb_path = Path(__file__).resolve().parent.parent / "knowledge_base" / "olive_knowledge_base.json"
-    if kb_path.exists() and db.query(AgriculturalKnowledgeDocument).count() == 0:
+    if kb_path.exists():
         docs = json.loads(kb_path.read_text(encoding="utf-8"))
-        for idx, d in enumerate(docs):
-            db.add(
-                AgriculturalKnowledgeDocument(
-                    id=f"kb-doc-{idx + 1:03d}",
-                    doc_key=d["doc_key"],
-                    title=d["title"],
-                    scientific_name=d.get("scientific_name", ""),
-                    source=d["source"],
-                    publication_date=d.get("publication_date", "2024"),
-                    disease_category=d["disease_category"],
-                    reference_url=d.get("reference_url", ""),
-                    content_json=json.dumps(d, ensure_ascii=False),
-                    keywords_json=json.dumps(d.get("keywords", []), ensure_ascii=False),
+        existing = {r.doc_key: r for r in db.query(AgriculturalKnowledgeDocument).all()}
+        for d in docs:
+            content = json.dumps(d, ensure_ascii=False)
+            row = existing.get(d["doc_key"])
+            if row is None:
+                db.add(
+                    AgriculturalKnowledgeDocument(
+                        id=f"kb-{d['doc_key']}",
+                        doc_key=d["doc_key"],
+                        title=d["title"],
+                        scientific_name=d.get("scientific_name", ""),
+                        source=d["source"],
+                        publication_date=d.get("publication_date", "2024"),
+                        disease_category=d["disease_category"],
+                        reference_url=d.get("reference_url", ""),
+                        content_json=content,
+                        keywords_json=json.dumps(d.get("keywords", []), ensure_ascii=False),
+                    )
                 )
-            )
+            elif row.content_json != content:
+                row.title = d["title"]
+                row.content_json = content
+                row.keywords_json = json.dumps(d.get("keywords", []), ensure_ascii=False)
 
     if db.query(Farm).count() > 0:
         db.commit()
+        seed_demo_nodes(db)
         return
 
     # 2. Demo User
     demo_user = User(
         id="user-demo-01",
-        full_name="Karim Ben Salah",
-        email="karim.oliveshield@demo.local",
+        full_name="Ahmed Jebri",
+        email="ahmed.jebri@demo.local",
         password_hash=hash_password("oliveshield2026"),
         preferred_language="fr",
-        farm_name="Domaine El Zeitoun – Parcelle Nord",
-        farm_location="Sfax, Tunisia",
+        farm_name="Oliveraie de Kalâa Kebira – Parcelle Nord",
+        farm_location="Kalâa Kebira, Sousse, Tunisia",
         is_demo_user=True,
     )
     db.add(demo_user)
@@ -95,20 +104,20 @@ def seed_database(db: Session) -> None:
         Farm(
             id="farm-sfax-01",
             owner_id=demo_user.id,
-            name="Domaine El Zeitoun – Parcelle Nord",
-            region="Sfax Coastal Belt, Tunisia",
-            latitude=34.8124,
-            longitude=10.7186,
+            name="Oliveraie de Kalâa Kebira – Parcelle Nord",
+            region="Kalâa Kebira, Sousse, Tunisia",
+            latitude=35.8724,
+            longitude=10.5186,
             area_hectares=42.5,
             total_trees=1850,
             cultivar="Chemlali & Koroneiki",
             health_status="Moderate Attention",
             health_score=84,
             boundary_geojson=json.dumps([
-                [34.8152, 10.7150],
-                [34.8154, 10.7222],
-                [34.8090, 10.7220],
-                [34.8092, 10.7148],
+                [35.8752, 10.5150],
+                [35.8754, 10.5222],
+                [35.8690, 10.5220],
+                [35.8692, 10.5148],
             ]),
             is_simulated=True,
         ),
@@ -161,8 +170,8 @@ def seed_database(db: Session) -> None:
             id="tree-ol-001",
             tree_code="OL-001",
             farm_id="farm-sfax-01",
-            latitude=34.8138,
-            longitude=10.7176,
+            latitude=35.8738,
+            longitude=10.5176,
             cultivar="Chemlali",
             planting_year=2008,
             health_status="Suspected Disease",
@@ -175,8 +184,8 @@ def seed_database(db: Session) -> None:
             id="tree-ol-002",
             tree_code="OL-002",
             farm_id="farm-sfax-01",
-            latitude=34.8132,
-            longitude=10.7192,
+            latitude=35.8732,
+            longitude=10.5192,
             cultivar="Chemlali",
             planting_year=2008,
             health_status="Needs Inspection",
@@ -189,8 +198,8 @@ def seed_database(db: Session) -> None:
             id="tree-ol-003",
             tree_code="OL-003",
             farm_id="farm-sfax-01",
-            latitude=34.8120,
-            longitude=10.7201,
+            latitude=35.8720,
+            longitude=10.5201,
             cultivar="Koroneiki",
             planting_year=2014,
             health_status="Healthy",
@@ -203,8 +212,8 @@ def seed_database(db: Session) -> None:
             id="tree-ol-004",
             tree_code="OL-004",
             farm_id="farm-sfax-01",
-            latitude=34.8104,
-            longitude=10.7168,
+            latitude=35.8704,
+            longitude=10.5168,
             cultivar="Chemlali",
             planting_year=2010,
             health_status="Needs Inspection",
@@ -217,8 +226,8 @@ def seed_database(db: Session) -> None:
             id="tree-ol-005",
             tree_code="OL-005",
             farm_id="farm-sfax-01",
-            latitude=34.8114,
-            longitude=10.7183,
+            latitude=35.8714,
+            longitude=10.5183,
             cultivar="Koroneiki",
             planting_year=2016,
             health_status="Healthy",
@@ -231,8 +240,8 @@ def seed_database(db: Session) -> None:
             id="tree-ol-006",
             tree_code="OL-006",
             farm_id="farm-sfax-01",
-            latitude=34.8143,
-            longitude=10.7209,
+            latitude=35.8743,
+            longitude=10.5209,
             cultivar="Chemlali",
             planting_year=2006,
             health_status="Suspected Disease",
@@ -294,8 +303,8 @@ def seed_database(db: Session) -> None:
             farm_id="farm-sfax-01",
             name="North-A Weather & Soil Station",
             zone_name="Parcel North-A",
-            latitude=34.8141,
-            longitude=10.7172,
+            latitude=35.8741,
+            longitude=10.5172,
             connection_status="simulated",
             battery_pct=96,
             last_seen_at=now - timedelta(minutes=2),
@@ -306,8 +315,8 @@ def seed_database(db: Session) -> None:
             farm_id="farm-sfax-01",
             name="Central Valley Canopy Node",
             zone_name="Central Valley",
-            latitude=34.8118,
-            longitude=10.7204,
+            latitude=35.8718,
+            longitude=10.5204,
             connection_status="simulated",
             battery_pct=91,
             last_seen_at=now - timedelta(minutes=3),
@@ -318,8 +327,8 @@ def seed_database(db: Session) -> None:
             farm_id="farm-sfax-01",
             name="South Terrace Drip Node",
             zone_name="South Terrace",
-            latitude=34.8096,
-            longitude=10.7165,
+            latitude=35.8696,
+            longitude=10.5165,
             connection_status="simulated",
             battery_pct=84,
             last_seen_at=now - timedelta(minutes=5),
@@ -412,7 +421,7 @@ def seed_database(db: Session) -> None:
         id="mission-uav-014",
         mission_code="UAV-014",
         farm_id="farm-sfax-01",
-        drone_name="OliveShield UAV-Alpha (Simulated)",
+        drone_name="Senya UAV-Alpha (Simulated)",
         flight_controller="Pixhawk 6C / ArduPilot (MAVLink Ready)",
         companion_computer="Raspberry Pi 5 Edge Vision",
         parcel_name="North Grove Block A",
@@ -424,8 +433,8 @@ def seed_database(db: Session) -> None:
         suspicious_trees_count=14,
         healthy_canopy_pct=87.5,
         stressed_canopy_pct=12.5,
-        last_latitude=34.8136,
-        last_longitude=10.7182,
+        last_latitude=35.8736,
+        last_longitude=10.5182,
         started_at=now - timedelta(days=2, minutes=28),
         ended_at=now - timedelta(days=2),
         is_simulated=True,
@@ -435,7 +444,7 @@ def seed_database(db: Session) -> None:
         id="mission-uav-013",
         mission_code="UAV-013",
         farm_id="farm-sfax-01",
-        drone_name="OliveShield UAV-Alpha (Simulated)",
+        drone_name="Senya UAV-Alpha (Simulated)",
         flight_controller="Pixhawk 6C / ArduPilot (MAVLink Ready)",
         companion_computer="Raspberry Pi 5 Edge Vision",
         parcel_name="North Grove Block A",
@@ -447,8 +456,8 @@ def seed_database(db: Session) -> None:
         suspicious_trees_count=9,
         healthy_canopy_pct=90.7,
         stressed_canopy_pct=9.3,
-        last_latitude=34.8130,
-        last_longitude=10.7179,
+        last_latitude=35.8730,
+        last_longitude=10.5179,
         started_at=now - timedelta(days=14, minutes=25),
         ended_at=now - timedelta(days=14),
         is_simulated=True,
@@ -463,14 +472,14 @@ def seed_database(db: Session) -> None:
             farm_id="farm-sfax-01",
             filename="uav014_north_b2.jpg",
             capture_timestamp=now - timedelta(days=2, minutes=12),
-            drone_latitude=34.8139,
-            drone_longitude=10.7178,
+            drone_latitude=35.8739,
+            drone_longitude=10.5178,
             altitude_m=38.0,
             gimbal_pitch_deg=-75.0,
             camera_yaw_deg=42.0,
             rtk_available=False,
-            estimated_tree_lat=34.8138,
-            estimated_tree_lon=10.7176,
+            estimated_tree_lat=35.8738,
+            estimated_tree_lon=10.5176,
             geolocation_precision="Approximate (non-RTK gimbal + altitude projection)",
             detected_issue="Canopy Foliar Thinning / Possible Peacock Spot Zone",
             confidence_percent=79.4,
@@ -490,8 +499,8 @@ def seed_database(db: Session) -> None:
         user_id=demo_user.id,
         plant_part="leaf",
         image_filename="ol001_peacock_demo.jpg",
-        latitude=34.8138,
-        longitude=10.7176,
+        latitude=35.8738,
+        longitude=10.5176,
         farmer_observations="Dark circular lesions visible on lower shaded canopy leaves.",
         predicted_class="Peacock Spot",
         scientific_name="Venturia oleagina",
@@ -521,8 +530,8 @@ def seed_database(db: Session) -> None:
         user_id=demo_user.id,
         plant_part="leaf",
         image_filename="ol003_healthy_demo.jpg",
-        latitude=34.8120,
-        longitude=10.7201,
+        latitude=35.8720,
+        longitude=10.5201,
         farmer_observations="Routine check on Koroneiki row.",
         predicted_class="Healthy Leaf",
         scientific_name="Olea europaea",
@@ -593,8 +602,8 @@ def seed_database(db: Session) -> None:
             description="[Demo Mode] Leaf analysis flagged Peacock Spot symptoms on tree OL-001 (87.4% model confidence; severity not estimated).",
             category="Suspected Disease Detected",
             severity="High",
-            latitude=34.8138,
-            longitude=10.7176,
+            latitude=35.8738,
+            longitude=10.5176,
             recommended_action="Inspect OL-001 and 10 adjacent trees visually; consult a local agronomist if symptoms are confirmed.",
             is_read=False,
             is_simulated=True,
@@ -608,8 +617,8 @@ def seed_database(db: Session) -> None:
             description="[Simulated Telemetry] High humidity (81.5%) and 9.2h leaf wetness at 18.4°C create favorable conditions for Peacock Spot.",
             category="High Environmental Risk",
             severity="High",
-            latitude=34.8141,
-            longitude=10.7172,
+            latitude=35.8741,
+            longitude=10.5172,
             recommended_action="Prioritize scouting in shaded lower canopies over the next 48 hours.",
             is_read=False,
             is_simulated=True,
@@ -623,8 +632,8 @@ def seed_database(db: Session) -> None:
             description="[Simulated Telemetry] Station ST03 soil moisture dropped to 19.2% near OL-004.",
             category="Low Soil Moisture",
             severity="Warning",
-            latitude=34.8096,
-            longitude=10.7165,
+            latitude=35.8696,
+            longitude=10.5165,
             recommended_action="Inspect South Terrace drip emitters and schedule irrigation.",
             is_read=False,
             is_simulated=True,
@@ -637,8 +646,8 @@ def seed_database(db: Session) -> None:
             description="[Simulated UAV] Flight UAV-014 analyzed 184 trees in North Grove Block A and flagged 14 trees in approximate Zone Z-B2.",
             category="Drone Inspection Completed",
             severity="Info",
-            latitude=34.8139,
-            longitude=10.7178,
+            latitude=35.8739,
+            longitude=10.5178,
             recommended_action="Review approximate drone markers on the Farm Map and run close-up leaf scans.",
             is_read=True,
             is_simulated=True,
@@ -652,7 +661,7 @@ def seed_database(db: Session) -> None:
         id="conv-demo-01",
         user_id=demo_user.id,
         farm_id="farm-sfax-01",
-        title="OliveShield Agronomy Assistant",
+        title="Senya Agronomy Assistant",
     )
     db.add(conv)
     db.add(
@@ -661,7 +670,7 @@ def seed_database(db: Session) -> None:
             conversation_id=conv.id,
             role="assistant",
             content=(
-                "Bonjour ! Je suis l'assistant agricole OliveShield AI. Posez-moi vos questions sur les maladies "
+                "Bonjour ! Je suis l'assistant agricole Senya. Posez-moi vos questions sur les maladies "
                 "de l'olivier (œil de paon, anthracnose, cercosporiose, tuberculose, verticilliose, Xylella), "
                 "vos capteurs simulés ou votre dernière analyse IA."
             ),
@@ -672,4 +681,114 @@ def seed_database(db: Session) -> None:
         )
     )
 
+    db.commit()
+    seed_demo_nodes(db)
+
+
+def seed_demo_nodes(db: Session, farm_id: str = "farm-sfax-01", count: int = 6) -> None:
+    """Demo soil PCB nodes, each in the middle of 4 neighbouring trees, with a season of simulated readings
+    and a simulated harvest, so the harvest report has something to compare.
+
+    Only runs when no node exists at all, so the farmer's real nodes are never touched.
+    """
+    import math
+
+    from app.models.db_models import HarvestRecord, PcbNode, PcbReading
+    from app.services.node_service import DEMO_PROFILES, NodeService, ec_at_25, soil_pct
+
+    if db.query(PcbNode).count() > 0:
+        return
+    trees = db.query(OliveTree).filter(OliveTree.farm_id == farm_id).order_by(OliveTree.tree_code.asc()).all()
+    if len(trees) < 4:
+        return
+
+    def dist(a, b):
+        return (a.latitude - b.latitude) ** 2 + (a.longitude - b.longitude) ** 2
+
+    free = list(trees)
+    now = utc_now()
+    season = now.year if now.month >= 10 else now.year - 1
+    start = datetime(season, 1, 1, 12, tzinfo=timezone.utc)
+    days = max(1, (min(now, datetime(season, 12, 31, tzinfo=timezone.utc)) - start).days)
+    # Oil per tree (litres) lost by each profile: dry, salty, wet+humid zones give less.
+    profile_factor = [1.0, 0.68, 0.72, 0.78, 0.93, 0.6]
+    profile_oil_yield = [21.0, 18.5, 19.0, 16.0, 20.0, 17.0]  # litres per 100 kg of olives
+    tree_node: dict[str, int] = {}
+
+    for i in range(count):
+        if len(free) < 4:
+            break
+        seed = free[0]
+        group = sorted(free, key=lambda t: dist(seed, t))[:4]
+        for t in group:
+            free.remove(t)
+            tree_node[t.id] = i
+        code = f"PCB-{i + 1:02d}"
+        node = PcbNode(
+            id=f"node-demo-{i + 1:02d}",
+            node_code=code,
+            farm_id=farm_id,
+            name=f"Node {code}",
+            latitude=sum(t.latitude for t in group) / 4,
+            longitude=sum(t.longitude for t in group) / 4,
+            tree_ids_json=json.dumps([t.id for t in group]),
+            last_seen_at=now,
+        )
+        db.add(node)
+        moist0, ec0, extra_t, rh0 = DEMO_PROFILES[i % len(DEMO_PROFILES)]
+
+        def reading(at: datetime, key: str, hour_shift: float = 0.0) -> PcbReading:
+            doy = at.timetuple().tm_yday
+            summer = max(0.0, math.sin((doy - 80) / 365 * 2 * math.pi))  # 0 in winter, 1 mid-summer
+            adc = int(max(0, min(4095, moist0 + 280 * summer + 60 * math.sin(doy / 9) + hour_shift)))
+            soil_t = round(11 + 17 * summer + extra_t + 1.5 * math.sin(doy / 5), 1)
+            air_t = round(12 + 21 * summer + 3 * math.sin(doy / 4), 1)
+            rh = round(max(20, min(98, rh0 + 18 * (1 - summer) - 10 * summer + 5 * math.sin(doy / 6))), 0)
+            ec = round((ec0 + 250 * summer) / 4095 * 8.0, 2)
+            return PcbReading(
+                id=f"pcbr-demo-{i + 1:02d}-{key}",
+                node_id=node.id,
+                farm_id=farm_id,
+                soil_moisture_adc=adc,
+                soil_moisture_pct=soil_pct(adc, 3000, 1300),
+                soil_temperature_c=soil_t,
+                ec_adc=int(ec0 + 250 * summer),
+                ec_ms_cm=ec,
+                ec25_ms_cm=ec_at_25(ec, soil_t),
+                air_temperature_c=air_t,
+                air_humidity_pct=rh,
+                is_simulated=True,
+                recorded_at=at,
+            )
+
+        for d in range(days):  # one reading per day for the season
+            db.add(reading(start + timedelta(days=d), f"d{d:03d}"))
+        for h in range(24, -1, -1):  # hourly over the last day
+            db.add(reading(now - timedelta(hours=h), f"h{h:02d}", hour_shift=(24 - h) * 5))
+
+    # Simulated harvest: each tree's oil depends on its zone's conditions (+/- a little per tree).
+    harvest_day = datetime(season, 11, 25, 9, tzinfo=timezone.utc)
+    for t in trees:
+        idx = tree_node.get(t.id)
+        factor = profile_factor[idx % len(profile_factor)] if idx is not None else 0.85
+        oil_yield = profile_oil_yield[idx % len(profile_oil_yield)] if idx is not None else 18.0
+        jitter = 1 + ((int(hashlib.sha256(t.id.encode()).hexdigest()[:4], 16) % 17) - 8) / 100
+        olives = round(62 * factor * jitter / (oil_yield / 20.0), 1)
+        db.add(
+            HarvestRecord(
+                id=f"harvest-demo-{t.id}",
+                farm_id=farm_id,
+                tree_id=t.id,
+                season=season,
+                harvest_date=harvest_day,
+                olives_kg=olives,
+                oil_liters=round(olives * oil_yield / 100, 1),
+                notes="",
+                is_simulated=True,
+            )
+        )
+    db.commit()
+    for node in db.query(PcbNode).filter(PcbNode.farm_id == farm_id).all():
+        latest = NodeService._latest(db, node.id)
+        node.status, _ = NodeService.analyse(node, latest, None)
     db.commit()

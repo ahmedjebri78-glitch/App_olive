@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.db_models import DiseaseAnalysis, DroneMission, OliveTree, RiskAssessment
+from app.models.db_models import DiseaseAnalysis, OliveTree, RiskAssessment
 from app.schemas.api_schemas import HistoryRecordOut
 
 router = APIRouter(prefix="/history", tags=["Analysis History"])
@@ -61,30 +61,6 @@ def list_history(
                         "longitude": s.longitude,
                         "is_uncertain": s.is_uncertain,
                         "is_unknown_class": s.is_unknown_class,
-                    },
-                )
-            )
-
-    if record_type in (None, "drone_analysis") and not tree_id and not disease:
-        q = db.query(DroneMission)
-        if farm_id:
-            q = q.filter(DroneMission.farm_id == farm_id)
-        for m in q.all():
-            records.append(
-                HistoryRecordOut(
-                    record_id=m.id,
-                    record_type="drone_analysis",
-                    farm_id=m.farm_id,
-                    title=f"Drone {m.mission_code} – {m.parcel_name}",
-                    subtitle=f"{m.trees_analyzed} trees analyzed • {m.altitude_m:.0f}m",
-                    status_badge=f"{m.stressed_canopy_pct:.1f}% Stressed",
-                    is_simulated=m.is_simulated,
-                    created_at=m.started_at,
-                    details={
-                        "summary": m.summary,
-                        "healthy_canopy_pct": m.healthy_canopy_pct,
-                        "stressed_canopy_pct": m.stressed_canopy_pct,
-                        "suspicious_trees_count": m.suspicious_trees_count,
                     },
                 )
             )

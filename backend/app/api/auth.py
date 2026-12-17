@@ -110,12 +110,12 @@ def demo_login(db: Session = Depends(get_db)) -> AuthTokenResponse:
     if user is None:
         user = User(
             id="user-demo-01",
-            full_name="Karim Ben Salah",
-            email="karim.oliveshield@demo.local",
+            full_name="Ahmed Jebri",
+            email="ahmed.jebri@demo.local",
             password_hash=hash_password("oliveshield2026"),
             preferred_language="fr",
-            farm_name="Domaine El Zeitoun – Parcelle Nord",
-            farm_location="Sfax, Tunisia",
+            farm_name="Oliveraie de Kalâa Kebira – Parcelle Nord",
+            farm_location="Kalâa Kebira, Sousse, Tunisia",
             is_demo_user=True,
         )
         db.add(user)

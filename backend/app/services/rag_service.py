@@ -83,7 +83,7 @@ class RagService:
                 RagSourceOut(
                     doc_key=d["doc_key"],
                     title=d["title"],
-                    source=d.get("source", "OliveShield Agronomy KB"),
+                    source=d.get("source", "Senya Agronomy KB"),
                     publication_date=d.get("publication_date", "2024"),
                     disease_category=d.get("disease_category", "general"),
                     reference_url=d.get("reference_url", ""),

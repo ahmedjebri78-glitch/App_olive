@@ -1,4 +1,4 @@
-"""Pydantic v2 request and response schemas for OliveShield AI API."""
+"""Pydantic v2 request and response schemas for Senya API."""
 
 from __future__ import annotations
 
@@ -37,8 +37,8 @@ class UserRegisterRequest(BaseModel):
     email: str = Field(..., min_length=4, max_length=180)
     password: str = Field(..., min_length=6, max_length=128)
     preferred_language: Literal["fr", "ar", "en"] = "fr"
-    farm_name: str = Field(default="Domaine El Zeitoun", max_length=160)
-    farm_location: str = Field(default="Sfax, Tunisia", max_length=160)
+    farm_name: str = Field(default="Mon oliveraie", max_length=160)
+    farm_location: str = Field(default="Kalâa Kebira, Sousse, Tunisia", max_length=160)
 
 
 class UserLoginRequest(BaseModel):
@@ -286,7 +286,7 @@ class DroneMissionCreateRequest(BaseModel):
     farm_id: str = "farm-sfax-01"
     parcel_name: str = "North Grove Block A"
     altitude_m: float = Field(default=40.0, ge=10.0, le=120.0)
-    drone_name: str = "OliveShield UAV-Alpha (Simulated)"
+    drone_name: str = "Senya UAV-Alpha (Simulated)"
 
 
 class DroneMissionOut(BaseModel):
@@ -420,6 +420,22 @@ class ChatMessageRequest(BaseModel):
     conversation_id: Optional[str] = None
     preferred_language: Literal["auto", "fr", "ar", "en"] = "auto"
     include_farm_context: bool = True
+    # "voice": short spoken answer in Tunisian Darija (Arabic script), no markdown — used by the voice assistant.
+    response_style: Literal["chat", "voice"] = "chat"
+    # When set, the assistant explains this scan (what was found, where on the photo, what to do).
+    analysis_id: Optional[str] = None
+
+
+class ScanExplainRequest(BaseModel):
+    analysis_id: str
+    language: Literal["fr", "ar", "en"] = "fr"
+
+
+class ScanExplainResponse(BaseModel):
+    analysis_id: str
+    explanation: str
+    language: Literal["fr", "ar", "en"]
+    is_demo_mode: bool
 
 
 class ChatMessageOut(BaseModel):
@@ -510,3 +526,340 @@ class FarmReportResponse(BaseModel):
     recent_alerts: list[AlertOut]
     data_provenance_note: str
     markdown_report: str
+
+
+# ---------------------------------------------------------------------------
+# Weather (OpenWeatherMap) & weather-driven disease risk
+# ---------------------------------------------------------------------------
+
+class WeatherLocation(BaseModel):
+    name: str
+    country: str = ""
+    latitude: float
+    longitude: float
+    farm_name: str
+    source: Literal["farm_gps"] = "farm_gps"
+
+
+class WeatherCurrent(BaseModel):
+    observed_at: datetime
+    description: str
+    icon: str
+    temperature_c: float
+    feels_like_c: float
+    temp_min_c: float
+    temp_max_c: float
+    humidity_pct: float
+    pressure_hpa: float
+    dew_point_c: float
+    wind_speed_kmh: float
+    wind_gust_kmh: Optional[float] = None
+    wind_direction_deg: Optional[float] = None
+    clouds_pct: float
+    visibility_m: Optional[float] = None
+    rain_1h_mm: float = 0.0
+    sunrise: Optional[datetime] = None
+    sunset: Optional[datetime] = None
+
+
+class WeatherHourPoint(BaseModel):
+    time: datetime
+    label: str
+    temperature_c: float
+    humidity_pct: float
+    rain_mm: float
+    wind_speed_kmh: float
+    rain_probability_pct: float
+    description: str
+    icon: str
+
+
+class WeatherDay(BaseModel):
+    date: str
+    temp_min_c: float
+    temp_max_c: float
+    humidity_avg_pct: float
+    rain_mm: float
+    wind_max_kmh: float
+    rain_probability_pct: float
+    description: str
+    icon: str
+
+
+class WeatherRiskInputs(BaseModel):
+    temperature_c: float
+    humidity_pct: float
+    rainfall_mm_72h: float
+    leaf_wetness_hours: float
+    soil_moisture_pct: float
+    soil_moisture_source: Literal["farm_sensor", "default"]
+    growth_stage: GrowthStage
+
+
+class WeatherResponse(BaseModel):
+    farm_id: str
+    provider: Literal["openweathermap"] = "openweathermap"
+    fetched_at: datetime
+    location: WeatherLocation
+    current: WeatherCurrent
+    next_hours: list[WeatherHourPoint]
+    daily: list[WeatherDay]
+    risk_inputs: WeatherRiskInputs
+    risk: RiskAssessmentResponse
+    is_simulated: bool = False
+
+
+# ---------------------------------------------------------------------------
+# Voice assistant (Tapra STT/TTS + chatbot)
+# ---------------------------------------------------------------------------
+
+class VoiceSpeakRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=5000)
+    voice: Optional[str] = None
+
+
+class VoiceTurnResponse(BaseModel):
+    transcript: str
+    reply: str
+    conversation_id: str
+    audio_base64: Optional[str] = None
+    audio_mime: str = "audio/mpeg"
+    voice: str
+    is_demo_mode: bool
+    llm_provider: str
+    rag_sources: list[RagSourceOut] = Field(default_factory=list)
+    tts_error: Optional[str] = None
+
+
+class FarmBoundaryUpdate(BaseModel):
+    """Farm zone / drone geofence as [[lat, lng], ...] (3 to 100 points, not closed)."""
+
+    polygon: list[list[float]] = Field(..., min_length=3, max_length=100)
+
+
+# ---------------------------------------------------------------------------
+# Low-cost soil PCB nodes (one node between 4 trees)
+# ---------------------------------------------------------------------------
+NodeStatus = Literal["ok", "warning", "critical", "offline", "unknown"]
+
+
+class NodeProblem(BaseModel):
+    code: str  # dry_soil, waterlogged, root_heat, cold_soil, high_salinity, fungal_local, fungal_weather, heat_wave, frost, offline
+    severity: Literal["warning", "critical"]
+    value: Optional[float] = None
+    message: str  # English text (also used by the AI assistant); the web translates `code`
+
+
+class PcbNodeCreate(BaseModel):
+    farm_id: str = "farm-sfax-01"
+    node_code: str = Field(..., min_length=1, max_length=32)
+    name: str = Field(default="", max_length=120)
+    latitude: float = Field(..., ge=-90, le=90)
+    longitude: float = Field(..., ge=-180, le=180)
+    soil_dry_adc: int = Field(default=3000, ge=0, le=4095)
+    soil_wet_adc: int = Field(default=1300, ge=0, le=4095)
+    ec_full_scale_ms: float = Field(default=8.0, gt=0, le=100)
+
+
+class PcbNodeUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, max_length=120)
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
+    soil_dry_adc: Optional[int] = Field(default=None, ge=0, le=4095)
+    soil_wet_adc: Optional[int] = Field(default=None, ge=0, le=4095)
+    ec_full_scale_ms: Optional[float] = Field(default=None, gt=0, le=100)
+
+
+class PcbReadingPayload(BaseModel):
+    """What the PCB (or its LoRa gateway) sends. Raw ADC values; the server converts and corrects them."""
+
+    node_code: str
+    soil_moisture_adc: int = Field(..., ge=0, le=4095, description="PA0 capacitive soil moisture, 0-4095")
+    ec_adc: Optional[int] = Field(default=None, ge=0, le=4095, description="PA4 EC sense (PB4 drive), 0-4095")
+    soil_temperature_c: Optional[float] = Field(default=None, ge=-55, le=125, description="PB0 DS18B20, degrees C")
+    air_temperature_c: Optional[float] = Field(default=None, ge=-40, le=125, description="SHT40 on I2C PB6/PB7, degrees C")
+    air_humidity_pct: Optional[float] = Field(default=None, ge=0, le=100, description="SHT40 relative humidity, %")
+    timestamp: Optional[datetime] = None
+
+
+class PcbReadingOut(BaseModel):
+    recorded_at: datetime
+    soil_moisture_adc: int
+    soil_moisture_pct: float
+    soil_temperature_c: Optional[float] = None
+    ec_adc: Optional[int] = None
+    ec_ms_cm: Optional[float] = None
+    ec25_ms_cm: Optional[float] = None
+    air_temperature_c: Optional[float] = None
+    air_humidity_pct: Optional[float] = None
+    is_simulated: bool
+
+
+class NodeTreeRef(BaseModel):
+    id: str
+    tree_code: str
+    latitude: float
+    longitude: float
+
+
+class PcbNodeOut(BaseModel):
+    id: str
+    node_code: str
+    farm_id: str
+    name: str
+    latitude: float
+    longitude: float
+    trees: list[NodeTreeRef]
+    soil_dry_adc: int
+    soil_wet_adc: int
+    ec_full_scale_ms: float
+    status: NodeStatus
+    problems: list[NodeProblem]
+    latest: Optional[PcbReadingOut] = None
+    last_seen_at: Optional[datetime] = None
+
+
+class NodesWeatherSummary(BaseModel):
+    temperature_c: float
+    humidity_pct: float
+    rain_next_24h_mm: float
+    max_temp_next_24h_c: float
+    risk_level: RiskLevel
+    description: str
+
+
+class NodesOverview(BaseModel):
+    farm_id: str
+    nodes: list[PcbNodeOut]
+    counts: dict[str, int]
+    weather: Optional[NodesWeatherSummary] = None
+    weather_error: Optional[str] = None
+    is_simulated: bool
+
+
+class NodeHistory(BaseModel):
+    node_id: str
+    points: list[PcbReadingOut]
+
+
+# ---------------------------------------------------------------------------
+# Harvest & yield report (which trees give more oil, and why)
+# ---------------------------------------------------------------------------
+class HarvestEntry(BaseModel):
+    tree_id: str
+    olives_kg: float = Field(..., ge=0, le=2000)
+    oil_liters: float = Field(..., ge=0, le=500)
+    notes: str = Field(default="", max_length=500)
+
+
+class HarvestSaveRequest(BaseModel):
+    farm_id: str = "farm-sfax-01"
+    season: int = Field(..., ge=2000, le=2100)
+    harvest_date: Optional[datetime] = None
+    entries: list[HarvestEntry] = Field(..., min_length=1, max_length=2000)
+
+
+class HarvestRecordOut(BaseModel):
+    id: str
+    tree_id: str
+    tree_code: str
+    season: int
+    harvest_date: datetime
+    olives_kg: float
+    oil_liters: float
+    oil_yield_pct: Optional[float] = None  # litres of oil per 100 kg of olives
+    notes: str
+    is_simulated: bool
+
+
+class SeasonConditions(BaseModel):
+    """Averages of the node readings over the growing season (what the trees lived through)."""
+
+    readings: int
+    soil_moisture_avg: Optional[float] = None
+    dry_days_pct: Optional[float] = None  # share of days with soil moisture < 20 %
+    wet_days_pct: Optional[float] = None  # share of days with soil moisture > 85 %
+    ec25_avg: Optional[float] = None
+    soil_temp_avg: Optional[float] = None
+    hot_days: Optional[int] = None  # days with air >= 38 °C (or soil >= 32 °C)
+    humid_days: Optional[int] = None  # days with air RH >= 85 % (fungal conditions)
+    air_temp_avg: Optional[float] = None
+    air_humidity_avg: Optional[float] = None
+
+
+class ReportReason(BaseModel):
+    code: str  # dry_soil, wet_soil, salinity, heat, fungal, disease, low_oil_content, no_data
+    message: str
+    value: Optional[float] = None
+    best_value: Optional[float] = None
+
+
+class ZoneReport(BaseModel):
+    node_id: Optional[str] = None
+    node_code: str
+    tree_codes: list[str]
+    trees_harvested: int
+    olives_kg: float
+    oil_liters: float
+    oil_per_tree_l: float
+    oil_yield_pct: Optional[float] = None
+    rank: int
+    vs_best_pct: float  # oil per tree compared with the best zone (100 = best)
+    conditions: SeasonConditions
+    disease_scans: int
+    reasons: list[ReportReason]
+
+
+class TreeYield(BaseModel):
+    tree_id: str
+    tree_code: str
+    node_code: Optional[str] = None
+    olives_kg: float
+    oil_liters: float
+    oil_yield_pct: Optional[float] = None
+    rank: int
+
+
+class PlanItem(BaseModel):
+    """One thing a weaker tree lacks compared with the best trees, and what to do about it."""
+
+    code: str  # water, drainage, salinity, fungal, disease, harvest_timing, no_sensor, other
+    current: Optional[float] = None
+    target: Optional[float] = None
+    unit: str = ""
+    lacking: str  # what is missing (translated)
+    action: str  # what to do so this tree catches up (translated)
+
+
+class TreePlan(BaseModel):
+    tree_id: str
+    tree_code: str
+    node_code: Optional[str] = None
+    oil_liters: float
+    target_oil_liters: float
+    gap_liters: float
+    level_pct: float  # this tree compared with the target (100 = as good as the best trees)
+    items: list[PlanItem]
+
+
+class HarvestReport(BaseModel):
+    farm_id: str
+    farm_name: str
+    season: int
+    generated_at: datetime
+    trees_harvested: int
+    total_olives_kg: float
+    total_oil_liters: float
+    avg_oil_yield_pct: Optional[float] = None
+    best_zone: Optional[str] = None
+    zones: list[ZoneReport]
+    trees: list[TreeYield]
+    # Equalising the trees: how uneven the farm is and how much oil is lost against the best trees.
+    uniformity_pct: float  # 100 = every tree gives the same oil
+    target_oil_per_tree_l: float  # average of the best quarter of trees: the level every tree should reach
+    potential_gain_l: float  # extra oil if every weaker tree reached the target
+    plans: list[TreePlan]
+    summary: str  # written by the AI assistant (or a rule-based fallback)
+    summary_is_ai: bool
+    is_simulated: bool
+    markdown: str  # the full report, ready to download

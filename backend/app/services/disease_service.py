@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai_models.inference_adapter import VisionInferenceAdapter
 from app.config import get_settings
-from app.models.db_models import DiseaseAnalysis, DiseasePrediction, OliveTree, SensorMeasurement, utc_now
+from app.models.db_models import DiseaseAnalysis, DiseasePrediction, OliveTree, PcbNode, utc_now
 from app.schemas.api_schemas import AffectedRegion, ClassProbability, DiseaseAnalysisResponse, PlantPart
 from app.services.notification_service import NotificationService
 
@@ -123,6 +123,60 @@ DISEASE_CATALOG: dict[str, dict] = {
             "Avoid mechanical bark bruising during harvest.",
         ],
     },
+    "black_scale": {
+        "name": "Black Scale",
+        "scientific_name": "Saissetia oleae",
+        "description": (
+            "Sap-sucking scale insect that settles on young twigs and the underside of leaves. Its honeydew "
+            "covers the foliage and feeds sooty mould, which blocks light and weakens the tree."
+        ),
+        "symptoms": [
+            "Brown to black domed scales (2–5 mm) with an 'H' ridge on twigs and leaf undersides",
+            "Sticky honeydew on leaves and fruits",
+            "Black sooty mould layer, ants attracted to the canopy",
+        ],
+        "possible_causes": [
+            "Infestation by Saissetia oleae, favoured by dense humid canopies",
+            "Excessive nitrogen fertilisation producing tender growth",
+        ],
+        "environmental_factors": [
+            "Mild humid summers and dense, unpruned canopies",
+            "Low activity of natural enemies (e.g. Metaphycus parasitoids)",
+        ],
+        "preventive_actions": [
+            "Open the canopy by pruning to expose scales to summer heat.",
+            "Limit nitrogen fertilisation and control ants that protect the scales.",
+            "Protect natural enemies; avoid broad-spectrum insecticides.",
+            "Consult an agricultural advisor about approved treatments at the crawler stage.",
+        ],
+    },
+    "olive_psyllid": {
+        "name": "Olive Psyllid",
+        "scientific_name": "Euphyllura olivina",
+        "description": (
+            "Small sap-sucking insect whose nymphs produce white cottony wax on flower clusters and young shoots "
+            "in spring, which can cause flower and fruit drop."
+        ),
+        "symptoms": [
+            "White cottony wax masses on inflorescences and shoot tips",
+            "Honeydew and sooty mould on young growth",
+            "Flower and young fruit drop during heavy infestations",
+        ],
+        "possible_causes": [
+            "Infestation by Euphyllura olivina, peaking in spring",
+            "Dense, vigorous canopies with many tender shoots",
+        ],
+        "environmental_factors": [
+            "Mild spring temperatures (about 20–25°C) with moderate humidity",
+            "Populations drop in hot dry summer weather",
+        ],
+        "preventive_actions": [
+            "Scout flower clusters weekly in spring for white wax.",
+            "Prune to aerate the canopy and avoid excess nitrogen.",
+            "Protect natural enemies (lacewings, ladybirds).",
+            "Consult an agricultural advisor before any treatment during flowering.",
+        ],
+    },
     "healthy_leaf": {
         "name": "Healthy Leaf",
         "scientific_name": "Olea europaea",
@@ -176,8 +230,32 @@ class DiseaseService:
             model_version=self.settings.model_version,
             weights_path=self.settings.model_weights_path,
             uncertainty_threshold=self.settings.confidence_uncertainty_threshold,
+            class_map=self.settings.model_class_map,
         )
         self.notifier = NotificationService()
+
+    @staticmethod
+    def _environment(db: Session, farm_id: str, tree_id: Optional[str]) -> dict[str, str]:
+        """Conditions at scan time: weather API + the soil node linked to the scanned tree."""
+        from app.services.node_service import NodeService
+
+        env: dict[str, str] = {}
+        weather, _ = NodeService.weather_summary(db, farm_id)
+        if weather:
+            env["Air temp"] = f"{weather.temperature_c:.1f}°C"
+            env["Humidity"] = f"{weather.humidity_pct:.0f}%"
+            env["Rain next 24h"] = f"{weather.rain_next_24h_mm:.1f} mm"
+            env["Weather risk"] = weather.risk_level
+        if tree_id:
+            for node in db.query(PcbNode).filter(PcbNode.farm_id == farm_id).all():
+                if tree_id in json.loads(node.tree_ids_json or "[]"):
+                    r = NodeService._latest(db, node.id)
+                    if r:
+                        env["Soil moisture"] = f"{r.soil_moisture_pct:.0f}% ({node.node_code})"
+                        if r.soil_temperature_c is not None:
+                            env["Soil temp"] = f"{r.soil_temperature_c:.1f}°C"
+                    break
+        return env
 
     def analyze_image(
         self,
@@ -204,22 +282,7 @@ class DiseaseService:
         now = utc_now()
         analysis_id = f"scan-{uuid.uuid4().hex[:8]}"
 
-        latest_meas = (
-            db.query(SensorMeasurement)
-            .filter(SensorMeasurement.farm_id == farm_id)
-            .order_by(SensorMeasurement.recorded_at.desc())
-            .first()
-        )
-        env_snapshot = (
-            {
-                "Temp": f"{latest_meas.temperature_c}°C",
-                "Humidity": f"{latest_meas.humidity_pct}%",
-                "Leaf Wetness": f"{latest_meas.leaf_wetness_hours}h",
-                "Soil Moisture": f"{latest_meas.soil_moisture_pct}%",
-            }
-            if latest_meas
-            else {}
-        )
+        env_snapshot = self._environment(db, farm_id, tree_id)
 
         tree_code: Optional[str] = None
         if tree_id:
