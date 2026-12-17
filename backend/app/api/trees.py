@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.db_models import DiseaseAnalysis, Farm, OliveTree, SensorMeasurement
+from app.models.db_models import DiseaseAnalysis, Farm, OliveTree
 from app.schemas.api_schemas import (
     OliveTreeCreateRequest,
     OliveTreeDetailResponse,
@@ -85,23 +85,7 @@ def get_tree_details(tree_id: str, db: Session = Depends(get_db)) -> OliveTreeDe
         .order_by(DiseaseAnalysis.created_at.desc())
         .all()
     )
-    latest_meas = (
-        db.query(SensorMeasurement)
-        .filter(SensorMeasurement.farm_id == tree.farm_id)
-        .order_by(SensorMeasurement.recorded_at.desc())
-        .first()
-    )
-    env_ctx = (
-        {
-            "temperature_c": latest_meas.temperature_c,
-            "humidity_pct": latest_meas.humidity_pct,
-            "soil_moisture_pct": latest_meas.soil_moisture_pct,
-            "leaf_wetness_hours": latest_meas.leaf_wetness_hours,
-            "is_simulated": latest_meas.is_simulated,
-        }
-        if latest_meas
-        else {}
-    )
+    env_ctx = _tree_environment(db, tree)
     analyses_out = [
         {
             "analysis_id": a.id,
@@ -173,3 +157,25 @@ def get_tree_history(tree_id: str, db: Session = Depends(get_db)) -> list[dict]:
         }
         for a in rows
     ]
+
+
+def _tree_environment(db: Session, tree: OliveTree) -> dict:
+    """Weather API at the farm + the soil PCB node placed between this tree and its 3 neighbours."""
+    import json as _json
+
+    from app.models.db_models import PcbNode
+    from app.services.node_service import NodeService
+
+    env: dict = {}
+    weather, _ = NodeService.weather_summary(db, tree.farm_id)
+    if weather:
+        env.update(temperature_c=weather.temperature_c, humidity_pct=weather.humidity_pct, weather_risk=weather.risk_level)
+    for node in db.query(PcbNode).filter(PcbNode.farm_id == tree.farm_id).all():
+        if tree.id in _json.loads(node.tree_ids_json or "[]"):
+            r = NodeService._latest(db, node.id)
+            env["node_code"] = node.node_code
+            if r:
+                env.update(soil_moisture_pct=r.soil_moisture_pct, soil_temperature_c=r.soil_temperature_c,
+                           is_simulated=r.is_simulated)
+            break
+    return env

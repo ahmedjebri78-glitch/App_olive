@@ -127,66 +127,51 @@ def test_disease_rejects_invalid_extension(client: TestClient):
     assert resp.status_code == 400
 
 
-def test_sensors_ingest_simulate_and_history(client: TestClient):
-    ingest = client.post(
-        "/api/sensors/measurements",
-        json={
-            "station_id": "ST01",
-            "farm_id": "farm-sfax-01",
-            "temperature": 24.5,
-            "humidity": 78.0,
-            "soil_moisture": 42.0,
-            "rainfall": 3.2,
-            "leaf_wetness": 65.0,
-            "soil_temperature": 21.8,
-            "wind_speed": 9.0,
-        },
+def test_soil_node_create_ingest_and_problems(client: TestClient):
+    code = "TEST-NODE-01"
+    client.delete(f"/api/nodes/{code}")  # leftover from an interrupted run
+    created = client.post(
+        "/api/nodes",
+        json={"farm_id": "farm-sfax-01", "node_code": code, "latitude": 35.8724, "longitude": 10.5186},
     )
-    assert ingest.status_code == 200
-    assert ingest.json()["is_simulated"] is False
+    assert created.status_code == 201
+    assert created.json()["status"] == "unknown"
+    try:
+        # Very dry and salty soil, humid air under the trees.
+        r = client.post(
+            "/api/nodes/readings",
+            json={
+                "node_code": code,
+                "soil_moisture_adc": 2950,
+                "ec_adc": 3500,
+                "soil_temperature_c": 21.0,
+                "air_temperature_c": 18.0,
+                "air_humidity_pct": 90.0,
+            },
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["latest"]["soil_moisture_pct"] < 10
+        assert body["latest"]["is_simulated"] is False
+        # EC 3500/4095 x 8 = 6.84 mS/cm at 21 °C -> 7.43 at 25 °C (about 2 % per °C)
+        assert body["latest"]["ec_ms_cm"] == 6.84
+        assert body["latest"]["ec25_ms_cm"] == 7.43
+        codes = {p["code"] for p in body["problems"]}
+        assert {"dry_soil", "high_salinity", "fungal_local"} <= codes
+        assert "battery_pct" not in body["latest"]
+        assert body["status"] == "critical"
 
-    sim = client.post(
-        "/api/sensors/simulate",
-        json={"farm_id": "farm-sfax-01", "scenario": "high_humidity"},
-    )
-    assert sim.status_code == 200
-    assert sim.json()["is_simulated"] is True
-    assert sim.json()["scenario_name"] == "high_humidity"
+        unknown = client.post("/api/nodes/readings", json={"node_code": "NOPE", "soil_moisture_adc": 2000})
+        assert unknown.status_code == 404
 
-    hist_daily = client.get("/api/sensors/history?farm_id=farm-sfax-01&range=daily")
-    assert hist_daily.status_code == 200
-    assert len(hist_daily.json()["points"]) > 0
+        hist = client.get(f"/api/nodes/{code}/history")
+        assert hist.status_code == 200 and len(hist.json()["points"]) == 1
 
-    hist_weekly = client.get("/api/sensors/history?farm_id=farm-sfax-01&range=weekly")
-    assert hist_weekly.status_code == 200
-    assert len(hist_weekly.json()["points"]) > 0
-
-
-def test_drone_missions_and_approximate_geolocation(client: TestClient):
-    dash = client.get("/api/drone/dashboard?farm_id=farm-sfax-01")
-    assert dash.status_code == 200
-    assert dash.json()["mavlink_ready"] is True
-
-    mission = client.post(
-        "/api/drone/missions",
-        json={"farm_id": "farm-sfax-01", "parcel_name": "South Terrace", "altitude_m": 42.0},
-    )
-    assert mission.status_code == 200
-    mid = mission.json()["id"]
-
-    img = client.post(
-        "/api/drone/images",
-        data={
-            "farm_id": "farm-sfax-01",
-            "mission_id": mid,
-            "altitude_m": "42.0",
-            "gimbal_pitch_deg": "-70.0",
-            "camera_yaw_deg": "25.0",
-            "rtk_available": "false",
-        },
-    )
-    assert img.status_code == 200
-    assert "Approximate" in img.json()["geolocation_precision"]
+        overview = client.get("/api/nodes?farm_id=farm-sfax-01")
+        assert overview.status_code == 200
+        assert any(n["node_code"] == code for n in overview.json()["nodes"])
+    finally:
+        assert client.delete(f"/api/nodes/{code}").status_code == 204
 
 
 def test_risk_assessment_disclaimer(client: TestClient):
@@ -217,7 +202,8 @@ def test_chatbot_rag_multilingual_safety_and_history(client: TestClient):
     fr_body = fr_resp.json()
     assert fr_body["detected_language"] == "fr"
     assert len(fr_body["rag_sources"]) > 0
-    assert "dosage" in fr_body["reply"].lower() or "conseiller" in fr_body["reply"].lower()
+    reply = fr_body["reply"].lower()
+    assert "dosage" in reply or "conseiller" in reply
 
     ar_resp = client.post(
         "/api/chatbot/message",
@@ -237,4 +223,62 @@ def test_dashboard_alerts_history_and_reports(client: TestClient):
     assert client.get("/api/history?farm_id=farm-sfax-01").status_code == 200
     report = client.get("/api/reports/summary?farm_id=farm-sfax-01")
     assert report.status_code == 200
-    assert "OliveShield AI Monitoring Report" in report.json()["markdown_report"]
+    assert "Senya Monitoring Report" in report.json()["markdown_report"]
+
+
+def test_chatbot_greeting_is_small_talk_and_scan_explanation(client: TestClient):
+    from app.services.chatbot_service import ChatbotService
+
+    for greeting in ("Bonjour", "hello, how are you?", "عسلامة لاباس؟", "3aslema labes"):
+        assert ChatbotService.is_small_talk(greeting), greeting
+    for question in ("Bonjour, mon olivier a des taches", "chnowa na3mel lel zitouna?", "What is peacock spot?"):
+        assert not ChatbotService.is_small_talk(question), question
+
+    hello = client.post("/api/chatbot/message", json={"message": "Bonjour", "farm_id": "farm-sfax-01"})
+    assert hello.status_code == 200
+    assert hello.json()["context_used"] == {}  # no farm dump on a simple greeting
+
+    scan = client.post(
+        "/api/disease/analyze",
+        data={"farm_id": "farm-sfax-01", "plant_part": "leaf", "demo_sample_key": "peacock_spot"},
+    )
+    assert scan.status_code == 200
+    explained = client.post(
+        "/api/chatbot/explain-scan", json={"analysis_id": scan.json()["analysis_id"], "language": "fr"}
+    )
+    assert explained.status_code == 200
+    assert len(explained.json()["explanation"]) > 40
+    assert client.post("/api/chatbot/explain-scan", json={"analysis_id": "nope"}).status_code == 404
+
+
+def test_harvest_report_ranks_zones_and_explains(client: TestClient):
+    seasons = client.get("/api/harvest/seasons?farm_id=farm-sfax-01").json()
+    assert seasons, "the demo farm has a simulated harvest"
+    report = client.get(f"/api/harvest/report?farm_id=farm-sfax-01&season={seasons[0]}&lang=fr&ai=false")
+    assert report.status_code == 200
+    body = report.json()
+    assert body["is_simulated"] is True
+    zones = body["zones"]
+    assert zones[0]["rank"] == 1 and body["best_zone"]
+    weaker = [z for z in zones if z["reasons"]]
+    assert weaker, "weaker zones get reasons"
+    codes = {r["code"] for z in weaker for r in z["reasons"]}
+    assert codes & {"dry_soil", "salinity", "wet_soil", "fungal", "low_oil_content", "no_data"}
+    assert "# Rapport de récolte" in body["markdown"]
+
+    bad = client.put("/api/harvest", json={"farm_id": "farm-sfax-01", "season": 2030,
+                                            "entries": [{"tree_id": "nope", "olives_kg": 10, "oil_liters": 2}]})
+    assert bad.status_code == 404
+    assert client.get("/api/harvest/report?farm_id=farm-sfax-01&season=2031&ai=false").status_code == 404
+
+
+def test_harvest_plan_brings_weak_trees_to_target(client: TestClient):
+    season = client.get("/api/harvest/seasons?farm_id=farm-sfax-01").json()[0]
+    body = client.get(f"/api/harvest/report?farm_id=farm-sfax-01&season={season}&lang=en&ai=false").json()
+    assert 0 < body["uniformity_pct"] <= 100
+    assert body["target_oil_per_tree_l"] > 0 and body["potential_gain_l"] > 0
+    plans = body["plans"]
+    assert plans and all(p["level_pct"] < 90 and p["gap_liters"] > 0 and p["items"] for p in plans)
+    codes = {i["code"] for p in plans for i in p["items"]}
+    assert codes & {"water", "salinity", "drainage", "fungal", "harvest_timing"}
+    assert "Plan to bring every tree" in body["markdown"]

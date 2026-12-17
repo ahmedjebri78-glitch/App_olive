@@ -99,7 +99,7 @@ def get_drone_dashboard(farm_id: str = Query(default="farm-sfax-01"), db: Sessio
     latest = missions[0] if missions else None
     return DroneDashboardResponse(
         farm_id=farm_id,
-        drone_name=latest.drone_name if latest else "OliveShield UAV-Alpha (Simulated)",
+        drone_name=latest.drone_name if latest else "Senya UAV-Alpha (Simulated)",
         connection_status="Simulated Telemetry (MAVLink Stub Ready)",
         battery_pct=latest.battery_pct if latest else 82,
         last_inspection=latest.ended_at or latest.started_at if latest else None,
@@ -133,6 +133,11 @@ def create_drone_mission(payload: DroneMissionCreateRequest, db: Session = Depen
     farm = db.query(Farm).filter(Farm.id == payload.farm_id).first()
     if farm is None:
         raise HTTPException(status_code=404, detail="Farm not found.")
+    geofence = json.loads(farm.boundary_geojson or "[]")
+    if len(geofence) < 3:
+        raise HTTPException(status_code=409, detail="Define the farm zone (drone geofence) on the map before launching a mission.")
+    center_lat = sum(p[0] for p in geofence) / len(geofence)
+    center_lng = sum(p[1] for p in geofence) / len(geofence)
     now = utc_now()
     count = db.query(DroneMission).filter(DroneMission.farm_id == farm.id).count()
     mission = DroneMission(
@@ -149,12 +154,15 @@ def create_drone_mission(payload: DroneMissionCreateRequest, db: Session = Depen
         suspicious_trees_count=8,
         healthy_canopy_pct=90.5,
         stressed_canopy_pct=9.5,
-        last_latitude=farm.latitude + 0.0011,
-        last_longitude=farm.longitude - 0.0006,
+        last_latitude=center_lat,
+        last_longitude=center_lng,
         started_at=now - timedelta(minutes=18),
         ended_at=now,
         is_simulated=True,
-        summary=f"Simulated aerial pass over {payload.parcel_name} at {payload.altitude_m:.0f}m altitude.",
+        summary=(
+            f"Simulated aerial pass over {payload.parcel_name} at {payload.altitude_m:.0f}m altitude, "
+            f"inside the farm geofence ({len(geofence)} points, {farm.area_hectares:.2f} ha)."
+        ),
     )
     db.add(mission)
     db.commit()

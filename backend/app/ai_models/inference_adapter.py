@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -23,6 +24,8 @@ except ImportError:  # pragma: no cover
 
 
 InferenceMode = Literal["demo", "cloud_pytorch", "edge_onnx"]
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -50,6 +53,8 @@ class VisionInferenceAdapter:
         "anthracnose",
         "cercosporiosis",
         "olive_knot",
+        "black_scale",
+        "olive_psyllid",
         "other_unknown",
     )
 
@@ -59,27 +64,66 @@ class VisionInferenceAdapter:
         model_version: str = "oliveshield-vision-demo-v1",
         weights_path: str = "",
         uncertainty_threshold: float = 65.0,
+        class_map: str = "",
     ) -> None:
         self.requested_mode = inference_mode
         self.model_version = model_version
         self.weights_path = weights_path
         self.uncertainty_threshold = uncertainty_threshold
+        self.class_map = class_map
         self.active_mode: InferenceMode = self._resolve_active_mode()
 
     def _resolve_active_mode(self) -> InferenceMode:
-        if self.requested_mode == "cloud_pytorch" and self.weights_path and Path(self.weights_path).exists():
-            try:
-                import torch  # noqa: F401
-                return "cloud_pytorch"
-            except ImportError:
-                return "demo"
-        if self.requested_mode == "edge_onnx" and self.weights_path and Path(self.weights_path).exists():
-            try:
-                import onnxruntime  # noqa: F401
-                return "edge_onnx"
-            except ImportError:
-                return "demo"
-        return "demo"
+        """Use the real YOLO model only when the weights exist and Ultralytics is installed."""
+        if self.requested_mode not in ("cloud_pytorch", "edge_onnx"):
+            return "demo"
+        if not self.weights_path or not Path(self.weights_path).exists():
+            logger.warning("INFERENCE_MODE=%s but MODEL_WEIGHTS_PATH '%s' not found: using demo mode.", self.requested_mode, self.weights_path)
+            return "demo"
+        try:
+            import ultralytics  # noqa: F401
+        except ImportError:
+            logger.warning("Ultralytics is not installed (pip install ultralytics): using demo mode.")
+            return "demo"
+        return self.requested_mode  # type: ignore[return-value]
+
+    def _predict_yolo(self, image_bytes: bytes, image_meta: dict[str, Any], is_low_quality: bool) -> RawVisionPrediction:
+        from app.ai_models import yolo_classifier
+
+        out = yolo_classifier.predict(self.weights_path, image_bytes)
+        explicit = yolo_classifier.parse_class_map(self.class_map)
+        top = out["top"]
+        image_meta = {**image_meta, "yolo_task": out["task"], "yolo_raw_top": [{"class": n, "prob": round(p, 2)} for n, p in top]}
+
+        no_detection = not top and out["task"] == "detect"
+        if no_detection:
+            # Detection model found no disease or pest box: report "no visible disease", not "unknown".
+            key, confidence = "healthy_leaf", 0.0
+            image_meta["yolo_note"] = "No disease or pest detected by the detection model"
+        elif not top:
+            key, confidence = "other_unknown", 0.0
+        else:
+            key, confidence = yolo_classifier.map_class(top[0][0], explicit), float(top[0][1])
+
+        is_unknown = key == "other_unknown"
+        is_uncertain = is_low_quality if no_detection else (is_low_quality or is_unknown or confidence < self.uncertainty_threshold)
+        return RawVisionPrediction(
+            disease_key=key,
+            confidence_percent=round(confidence, 1),
+            estimated_severity="Not estimated",  # a classifier's probability is not severity
+            affected_regions=out["regions"],
+            top_predictions=[
+                {"class_label": name, "probability_percent": round(min(max(p, 0.0), 100.0), 1), "rank": i + 1}
+                for i, (name, p) in enumerate(top)
+            ],
+            explainability_available=bool(out["regions"]),
+            is_uncertain=is_uncertain,
+            is_unknown_class=is_unknown,
+            model_version=self.model_version,
+            inference_mode=self.active_mode,
+            is_demo_mode=False,
+            image_metadata=image_meta,
+        )
 
     def _inspect_image(self, image_bytes: bytes, filename: str) -> tuple[dict[str, Any], bool]:
         meta: dict[str, Any] = {
@@ -115,12 +159,12 @@ class VisionInferenceAdapter:
     ) -> RawVisionPrediction:
         image_meta, is_low_quality = self._inspect_image(image_bytes, filename)
 
-        if self.active_mode in ("cloud_pytorch", "edge_onnx"):
-            # Production inference hook:
-            # - Preprocess tensor to 224x224 or 640x640 (matching edge ONNX preprocessing)
-            # - Run PyTorch / Ultralytics YOLO / ONNXRuntime session
-            # - Compute Grad-CAM or bounding-box overlays when supported
-            pass
+        # Real model for real photos; built-in demo samples (demo_sample_key) stay in demo mode.
+        if self.active_mode in ("cloud_pytorch", "edge_onnx") and image_bytes and not demo_sample_key:
+            try:
+                return self._predict_yolo(image_bytes, image_meta, is_low_quality)
+            except Exception:
+                logger.exception("YOLO inference failed; falling back to demo mode for this image.")
 
         selected_key = demo_sample_key if demo_sample_key in self.SUPPORTED_CLASSES else None
 

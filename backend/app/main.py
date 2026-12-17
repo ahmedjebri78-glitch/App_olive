@@ -1,4 +1,4 @@
-"""OliveShield AI FastAPI application entrypoint (`backend/app/main.py`)."""
+"""Senya FastAPI application entrypoint (`backend/app/main.py`)."""
 
 from __future__ import annotations
 
@@ -8,13 +8,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import alerts, auth, chatbot, disease, drone, farms, history, risk, sensors, trees
+from app.api import alerts, auth, chatbot, disease, farms, harvest, history, nodes, risk, trees, voice, weather
 from app.config import get_settings
 from app.database import SessionLocal, init_db
 from app.database.seed import seed_database
 from app.services.mqtt_bridge import MqttSensorBridge
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+# httpx logs full URLs at INFO, which would print query-string API keys (OpenWeatherMap appid).
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
@@ -34,10 +36,10 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "OliveShield AI — Intelligent Olive Farm Monitoring & Disease Management Platform. "
+            "Senya — Intelligent Olive Farm Monitoring & Disease Management Platform. "
             "Includes JWT Auth, SQLAlchemy 14-table relational storage, AI Disease Detection (Demo & PyTorch/ONNX ready), "
-            "RAG Multilingual Chatbot (FR/AR/EN), ESP32 IoT Telemetry & Simulator, UAV Drone Geolocation, "
-            "and Environmental Disease Risk Estimation."
+            "RAG Multilingual Chatbot (FR/AR/EN), low-cost soil PCB nodes (one between 4 trees), "
+            "OpenWeatherMap weather and Environmental Disease Risk Estimation."
         ),
         docs_url="/docs",
         redoc_url="/redoc",
@@ -57,12 +59,14 @@ def create_app() -> FastAPI:
         farms.router,
         trees.router,
         disease.router,
-        sensors.router,
-        drone.router,
+        nodes.router,
+        harvest.router,
         risk.router,
         chatbot.router,
         alerts.router,
         history.router,
+        weather.router,
+        voice.router,
     ):
         app.include_router(router, prefix=settings.api_prefix)
 
@@ -74,6 +78,8 @@ def create_app() -> FastAPI:
             "version": settings.app_version,
             "inference_mode": settings.inference_mode,
             "llm_provider": settings.llm_provider,
+            "weather_configured": bool(settings.openweather_api_key),
+            "voice_configured": bool(settings.tapra_api_key),
             "risk_model_mode": settings.risk_model_mode,
             "docs": "/docs",
         }

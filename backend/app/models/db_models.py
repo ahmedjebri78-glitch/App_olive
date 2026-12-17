@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM relational models for all 14 OliveShield AI database tables."""
+"""SQLAlchemy ORM relational models for all 14 Senya database tables."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(180), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(256), nullable=False)
     preferred_language: Mapped[str] = mapped_column(String(8), default="fr", nullable=False)
-    farm_name: Mapped[str] = mapped_column(String(160), default="Domaine El Zeitoun", nullable=False)
-    farm_location: Mapped[str] = mapped_column(String(160), default="Sfax, Tunisia", nullable=False)
+    farm_name: Mapped[str] = mapped_column(String(160), default="Mon oliveraie", nullable=False)
+    farm_location: Mapped[str] = mapped_column(String(160), default="Kalâa Kebira, Sousse, Tunisia", nullable=False)
     avatar_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     is_demo_user: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
@@ -123,7 +123,7 @@ class DroneMission(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     mission_code: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
     farm_id: Mapped[str] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True, nullable=False)
-    drone_name: Mapped[str] = mapped_column(String(120), default="OliveShield UAV-Alpha (Simulated)", nullable=False)
+    drone_name: Mapped[str] = mapped_column(String(120), default="Senya UAV-Alpha (Simulated)", nullable=False)
     flight_controller: Mapped[str] = mapped_column(String(120), default="Pixhawk / ArduPilot (MAVLink Ready)", nullable=False)
     companion_computer: Mapped[str] = mapped_column(String(120), default="Raspberry Pi 5 Edge Vision", nullable=False)
     parcel_name: Mapped[str] = mapped_column(String(120), default="North Grove Block A", nullable=False)
@@ -258,7 +258,7 @@ class ChatbotConversation(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[Optional[str]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
     farm_id: Mapped[str] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True, nullable=False)
-    title: Mapped[str] = mapped_column(String(200), default="OliveShield Agronomy Session", nullable=False)
+    title: Mapped[str] = mapped_column(String(200), default="Senya Agronomy Session", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
 
@@ -294,4 +294,67 @@ class AgriculturalKnowledgeDocument(Base):
     reference_url: Mapped[str] = mapped_column(String(512), default="", nullable=False)
     content_json: Mapped[str] = mapped_column(Text, nullable=False)
     keywords_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class PcbNode(Base):
+    """Low-cost soil PCB placed between 4 olive trees.
+
+    Sensors: capacitive soil moisture (PA0), soil EC electrodes (PB4 drive / PA4 sense),
+    DS18B20 soil temperature (PB0, 1-Wire), SHT40 air temperature + humidity (I2C PB6/PB7).
+    """
+
+    __tablename__ = "pcb_nodes"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    node_code: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
+    farm_id: Mapped[str] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    latitude: Mapped[float] = mapped_column(Float, nullable=False)
+    longitude: Mapped[float] = mapped_column(Float, nullable=False)
+    tree_ids_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)  # the 4 surrounding trees
+    # Calibration of the capacitive soil sensor (12-bit ADC): value in dry air and in water.
+    soil_dry_adc: Mapped[int] = mapped_column(Integer, default=3000, nullable=False)
+    soil_wet_adc: Mapped[int] = mapped_column(Integer, default=1300, nullable=False)
+    # EC calibration: mS/cm (= dS/m) read when the sense ADC is at 4095 (linear, from a reference solution).
+    ec_full_scale_ms: Mapped[float] = mapped_column(Float, default=8.0, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="unknown", nullable=False)  # ok|warning|critical|offline|unknown
+    last_seen_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class PcbReading(Base):
+    __tablename__ = "pcb_readings"
+    __table_args__ = (Index("ix_pcb_node_time", "node_id", "recorded_at"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    node_id: Mapped[str] = mapped_column(ForeignKey("pcb_nodes.id", ondelete="CASCADE"), index=True, nullable=False)
+    farm_id: Mapped[str] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True, nullable=False)
+    soil_moisture_adc: Mapped[int] = mapped_column(Integer, nullable=False)
+    soil_moisture_pct: Mapped[float] = mapped_column(Float, nullable=False)
+    soil_temperature_c: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    ec_adc: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    ec_ms_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)  # raw EC
+    ec25_ms_cm: Mapped[Optional[float]] = mapped_column(Float, nullable=True)  # EC corrected to 25 °C
+    air_temperature_c: Mapped[Optional[float]] = mapped_column(Float, nullable=True)  # SHT40
+    air_humidity_pct: Mapped[Optional[float]] = mapped_column(Float, nullable=True)  # SHT40
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, index=True, nullable=False)
+
+
+class HarvestRecord(Base):
+    """What one tree gave at harvest: olives (kg) and oil (litres)."""
+
+    __tablename__ = "harvest_records"
+    __table_args__ = (Index("ix_harvest_farm_season", "farm_id", "season"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    farm_id: Mapped[str] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True, nullable=False)
+    tree_id: Mapped[str] = mapped_column(ForeignKey("olive_trees.id", ondelete="CASCADE"), index=True, nullable=False)
+    season: Mapped[int] = mapped_column(Integer, nullable=False)  # harvest year
+    harvest_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    olives_kg: Mapped[float] = mapped_column(Float, nullable=False)
+    oil_liters: Mapped[float] = mapped_column(Float, nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

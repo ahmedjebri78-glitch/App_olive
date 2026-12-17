@@ -11,7 +11,7 @@ from app.config import get_settings
 
 
 class Base(DeclarativeBase):
-    """Base ORM class for all OliveShield AI tables."""
+    """Base ORM class for all Senya tables."""
 
 
 def _build_engine():
@@ -34,6 +34,32 @@ def init_db() -> None:
     import app.models.db_models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """create_all() never alters existing tables: add columns introduced later (new sensors, calibration).
+
+    Only adds columns (never drops), so older data stays readable.
+    """
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            existing = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in existing:
+                    continue
+                ddl = f'ALTER TABLE {table.name} ADD COLUMN "{col.name}" {col.type.compile(engine.dialect)}'
+                default = getattr(col.default, "arg", None)
+                if isinstance(default, (int, float, str)) and not isinstance(default, bool):
+                    ddl += f" DEFAULT {default!r}" if isinstance(default, str) else f" DEFAULT {default}"
+                    if not col.nullable:
+                        ddl += " NOT NULL"
+                conn.execute(text(ddl))
 
 
 def get_db() -> Generator[Session, None, None]:
